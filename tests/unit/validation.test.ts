@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, transactionSchema } from "@/lib/validation";
+import { goalUpdateSchema, registerSchema, transactionSchema } from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -41,5 +41,12 @@ describe("FINVERSE Zod validation schemas", () => {
       date: "2026-01-01",
     });
     expect(sameAccount.success).toBe(false);
+  });
+
+  it("accepts partial goal updates without allowing direct balance changes", () => {
+    expect(goalUpdateSchema.safeParse({ name: "Emergency fund", priority: 1 }).success).toBe(true);
+    expect(goalUpdateSchema.safeParse({ currentAmount: 500 }).success).toBe(false);
+    expect(goalUpdateSchema.safeParse({ targetAmount: 0 }).success).toBe(false);
+    expect(goalUpdateSchema.safeParse({}).success).toBe(false);
   });
 });

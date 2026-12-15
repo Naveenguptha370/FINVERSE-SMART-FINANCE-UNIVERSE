@@ -16,6 +16,7 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 | `/api/dashboard` | GET | Aggregated KPIs, 6M cashflow, bills, goals, portfolio |
 | `/api/accounts` | GET, POST | List or create accounts |
 | `/api/accounts/[id]` | PATCH, DELETE | Update or delete owned account |
+| `/api/goals/[id]` | GET, PATCH, DELETE | Read, update, or delete an owned goal and its contribution history |
 | `/api/categories` | GET, POST | List or create transaction categories |
 | `/api/transactions` | GET, POST | Filter/search ledger & create atomic transactions/transfers |
 | `/api/transactions/[id]` | DELETE | Delete transaction & atomically reverse balance |

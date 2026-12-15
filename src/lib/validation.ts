@@ -119,6 +119,23 @@ export const goalSchema = z.object({
   priority: z.coerce.number().int().min(1).max(3).default(2),
 });
 
+export const goalUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
+    targetAmount: z.coerce.number().positive().finite().optional(),
+    currency: currencySchema.optional(),
+    targetDate: z.coerce.date().nullable().optional(),
+    category: z.string().trim().max(60).optional(),
+    color: z.string().trim().max(24).optional(),
+    icon: z.string().trim().max(40).optional(),
+    priority: z.coerce.number().int().min(1).max(3).optional(),
+    status: z.enum(["ACTIVE", "COMPLETED", "PAUSED", "CANCELLED"]).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 export const goalContributionSchema = z.object({
   amount: z.coerce.number().positive("Contribution must be greater than zero").finite(),
   accountId: z.string().optional().nullable(),
