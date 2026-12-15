@@ -37,6 +37,13 @@ export async function POST(request: NextRequest) {
     });
     if (!account) throw new AppError("Account not found.", 404, "NOT_FOUND");
 
+    if (data.categoryId) {
+      const category = await prisma.category.findFirst({
+        where: { id: data.categoryId, userId: user.id },
+      });
+      if (!category) throw new AppError("Category not found.", 404, "NOT_FOUND");
+    }
+
     const created = await prisma.recurringTransaction.create({
       data: {
         userId: user.id,

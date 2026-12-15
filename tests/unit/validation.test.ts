@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, transactionSchema } from "@/lib/validation";
+import { recurringUpdateSchema, registerSchema, transactionSchema } from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -41,5 +41,11 @@ describe("FINVERSE Zod validation schemas", () => {
       date: "2026-01-01",
     });
     expect(sameAccount.success).toBe(false);
+  });
+
+  it("validates partial recurring transaction updates", () => {
+    expect(recurringUpdateSchema.safeParse({ frequency: "MONTHLY", isActive: false }).success).toBe(true);
+    expect(recurringUpdateSchema.safeParse({ amount: 0 }).success).toBe(false);
+    expect(recurringUpdateSchema.safeParse({}).success).toBe(false);
   });
 });

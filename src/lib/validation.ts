@@ -88,6 +88,26 @@ export const recurringSchema = z.object({
   autoPost: z.boolean().default(false),
 });
 
+export const recurringUpdateSchema = z
+  .object({
+    accountId: z.string().min(1).optional(),
+    categoryId: z.string().min(1).nullable().optional(),
+    type: z.enum(["INCOME", "EXPENSE", "TRANSFER"]).optional(),
+    amount: z.coerce.number().positive().finite().optional(),
+    currency: currencySchema.optional(),
+    description: z.string().trim().min(1).max(255).optional(),
+    merchant: z.string().trim().max(120).nullable().optional(),
+    frequency: z.enum(["DAILY", "WEEKLY", "BIWEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"]).optional(),
+    startDate: z.coerce.date().optional(),
+    nextDueDate: z.coerce.date().optional(),
+    endDate: z.coerce.date().nullable().optional(),
+    isActive: z.boolean().optional(),
+    autoPost: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 export const budgetSchema = z.object({
   name: z.string().trim().min(1, "Budget name is required").max(120),
   month: z.coerce.number().int().min(1).max(12),
