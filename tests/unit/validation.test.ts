@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, transactionSchema } from "@/lib/validation";
+import { debtUpdateSchema, registerSchema, transactionSchema } from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -41,5 +41,12 @@ describe("FINVERSE Zod validation schemas", () => {
       date: "2026-01-01",
     });
     expect(sameAccount.success).toBe(false);
+  });
+
+  it("accepts safe partial debt updates", () => {
+    expect(debtUpdateSchema.safeParse({ interestRate: 12.5, dueDay: 15 }).success).toBe(true);
+    expect(debtUpdateSchema.safeParse({ currentBalance: 1 }).success).toBe(false);
+    expect(debtUpdateSchema.safeParse({ dueDay: 32 }).success).toBe(false);
+    expect(debtUpdateSchema.safeParse({}).success).toBe(false);
   });
 });
