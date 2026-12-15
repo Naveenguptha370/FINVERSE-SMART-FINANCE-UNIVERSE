@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { debtUpdateSchema, registerSchema, transactionSchema } from "@/lib/validation";
+import {
+  budgetUpdateSchema,
+  debtUpdateSchema,
+  registerSchema,
+  transactionSchema,
+} from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -48,5 +53,18 @@ describe("FINVERSE Zod validation schemas", () => {
     expect(debtUpdateSchema.safeParse({ currentBalance: 1 }).success).toBe(false);
     expect(debtUpdateSchema.safeParse({ dueDay: 32 }).success).toBe(false);
     expect(debtUpdateSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("accepts partial budget updates and rejects duplicate category allocations", () => {
+    expect(budgetUpdateSchema.safeParse({ totalLimit: 900 }).success).toBe(true);
+    expect(budgetUpdateSchema.safeParse({}).success).toBe(false);
+    expect(
+      budgetUpdateSchema.safeParse({
+        categories: [
+          { categoryId: "food", limitAmount: 100 },
+          { categoryId: "food", limitAmount: 200 },
+        ],
+      }).success
+    ).toBe(false);
   });
 });

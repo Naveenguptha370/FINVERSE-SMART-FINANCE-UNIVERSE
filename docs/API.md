@@ -21,6 +21,7 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 | `/api/transactions/[id]` | DELETE | Delete transaction & atomically reverse balance |
 | `/api/recurring` | GET, POST | List or create recurring bills/income |
 | `/api/budgets` | GET, POST | Get monthly budget utilization or upsert budget |
+| `/api/budgets/[id]` | GET, PATCH, DELETE | Read, update, or delete an owned budget and its category allocations |
 | `/api/goals` | GET, POST | List goals with monthly pace or create goal |
 | `/api/goals/[id]/contributions` | POST | Atomic contribution & milestone notifications |
 | `/api/investments` | GET, POST | Portfolio summary, allocation & add holding |
