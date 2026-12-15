@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
-import { handleApiError } from "@/lib/errors";
+import { AppError, handleApiError } from "@/lib/errors";
 import { slugify } from "@/lib/utils";
+import { categoryDeleteSchema } from "@/lib/validation";
+import { enforceSameOrigin } from "@/lib/rate-limit";
 
 const createCategorySchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -27,6 +29,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    enforceSameOrigin(request);
     const user = await requireUser();
     const body = await request.json();
     const data = createCategorySchema.parse(body);
@@ -42,6 +45,23 @@ export async function POST(request: NextRequest) {
       },
     });
     return NextResponse.json({ category }, { status: 201 });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    enforceSameOrigin(request);
+    const user = await requireUser();
+    const { categoryId } = categoryDeleteSchema.parse(await request.json());
+    const category = await prisma.category.findFirst({
+      where: { id: categoryId, userId: user.id, isSystem: false },
+    });
+    if (!category) throw new AppError("Category not found.", 404, "NOT_FOUND");
+
+    await prisma.category.delete({ where: { id: category.id } });
+    return NextResponse.json({ success: true });
   } catch (error) {
     return handleApiError(error);
   }
