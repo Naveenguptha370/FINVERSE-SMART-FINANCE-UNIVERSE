@@ -103,7 +103,16 @@ export const budgetSchema = z.object({
         alertThreshold: z.coerce.number().int().min(10).max(100).default(80),
       })
     )
-    .optional(),
+    .optional()
+    .refine(
+      (categories) =>
+        !categories || new Set(categories.map((category) => category.categoryId)).size === categories.length,
+      "A category can only be assigned once per budget"
+    ),
+});
+
+export const budgetUpdateSchema = budgetSchema.partial().refine((data) => Object.keys(data).length > 0, {
+  message: "Provide at least one field to update",
 });
 
 export const goalSchema = z.object({

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { budgetSchema } from "@/lib/validation";
-import { handleApiError } from "@/lib/errors";
+import { AppError, handleApiError } from "@/lib/errors";
 import { addMoney, calculatePercentage, sumMoney, toNumber } from "@/lib/money";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
@@ -89,6 +89,16 @@ export async function POST(request: NextRequest) {
     const user = await requireUser();
     const body = await request.json();
     const data = budgetSchema.parse(body);
+
+    if (data.categories?.length) {
+      const categoryIds = data.categories.map((category) => category.categoryId);
+      const ownedCategories = await prisma.category.count({
+        where: { id: { in: categoryIds }, userId: user.id },
+      });
+      if (ownedCategories !== categoryIds.length) {
+        throw new AppError("One or more categories were not found.", 404, "CATEGORY_NOT_FOUND");
+      }
+    }
 
     const saved = await prisma.$transaction(async (tx) => {
       const budget = await tx.budget.upsert({
