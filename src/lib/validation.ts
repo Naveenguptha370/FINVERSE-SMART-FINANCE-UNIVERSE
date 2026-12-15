@@ -146,6 +146,21 @@ export const investmentSchema = z.object({
   notes: z.string().trim().max(1000).optional().nullable(),
 });
 
+export const investmentUpdateSchema = z
+  .object({
+    symbol: z.string().trim().min(1).max(20).toUpperCase().optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+    assetType: z
+      .enum(["STOCK", "ETF", "CRYPTO", "BOND", "MUTUAL_FUND", "REAL_ESTATE", "CASH", "OTHER"])
+      .optional(),
+    currentPrice: z.coerce.number().nonnegative().finite().optional(),
+    currency: currencySchema.optional(),
+    notes: z.string().trim().max(1000).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 export const investmentTxSchema = z.object({
   type: z.enum(["BUY", "SELL", "DIVIDEND", "SPLIT", "FEE"]),
   quantity: z.coerce.number().positive().finite(),
