@@ -26,6 +26,7 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 | `/api/investments` | GET, POST | Portfolio summary, allocation & add holding |
 | `/api/investments/[id]/transactions` | POST | Record buy/sell/dividend/fee |
 | `/api/debts` | GET, POST | Debts summary, weighted APR & amortization |
+| `/api/debts/[id]` | GET, PATCH, DELETE | Read, update, or delete an owned debt and its payment history |
 | `/api/debts/[id]/payments` | POST | Atomic debt payment with principal/interest split |
 | `/api/analytics` | GET | Multi-period cash flow, net worth, category breakdown |
 | `/api/reports/export` | GET | Formula-safe CSV export (`transactions`, `accounts`, `investments`) |

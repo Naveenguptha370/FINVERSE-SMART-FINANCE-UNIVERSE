@@ -176,6 +176,32 @@ export const debtSchema = z.object({
   notes: z.string().trim().max(1000).optional().nullable(),
 });
 
+export const debtUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    lender: z.string().trim().max(120).nullable().optional(),
+    type: z
+      .enum([
+        "CREDIT_CARD",
+        "MORTGAGE",
+        "AUTO_LOAN",
+        "STUDENT_LOAN",
+        "PERSONAL_LOAN",
+        "MEDICAL",
+        "OTHER",
+      ])
+      .optional(),
+    originalBalance: z.coerce.number().positive().finite().optional(),
+    interestRate: z.coerce.number().min(0).max(100).finite().optional(),
+    minimumPayment: z.coerce.number().nonnegative().finite().optional(),
+    dueDay: z.coerce.number().int().min(1).max(31).optional(),
+    currency: currencySchema.optional(),
+    notes: z.string().trim().max(1000).nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
 export const debtPaymentSchema = z.object({
   amount: z.coerce.number().positive("Payment amount must be positive").finite(),
   accountId: z.string().optional().nullable(),
