@@ -81,7 +81,7 @@ export async function GET() {
     return NextResponse.json({
       aiGenerated: true,
       disclaimer:
-        "AI-generated financial insights derived strictly from your authorized MySQL records. Informational only — never guarantees investment returns or executes transactions.",
+        "AI-generated financial insights derived strictly from your authorized SQLite records. Informational only — never guarantees investment returns or executes transactions.",
       snapshot,
       insights,
     });
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
       question,
       answer,
       disclaimer:
-        "Grounded strictly in your current FINVERSE MySQL data. Informational only.",
+        "Grounded strictly in your current FINVERSE SQLite data. Informational only.",
     });
   } catch (error) {
     return handleApiError(error);

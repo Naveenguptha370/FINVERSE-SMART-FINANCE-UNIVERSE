@@ -132,7 +132,7 @@ export default function TransactionsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Transactions</h1>
           <p className="text-sm text-muted-foreground">
-            Income, expenses, and atomic inter-account transfers backed by MySQL transactions
+            Income, expenses, and atomic inter-account transfers backed by SQLite transactions
           </p>
         </div>
         <div className="flex gap-2">
@@ -150,7 +150,7 @@ export default function TransactionsPage() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Record Transaction</DialogTitle>
-                <DialogDescription>Account balances update atomically inside MySQL.</DialogDescription>
+                <DialogDescription>Account balances update atomically inside SQLite.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-3 gap-2">

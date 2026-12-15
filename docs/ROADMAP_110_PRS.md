@@ -1,18 +1,18 @@
 # FINVERSE – 110 Pull Request Roadmap
 
-All 11 phases strictly use **MySQL 8.0+** with Prisma ORM. No PostgreSQL or SQLite is permitted in any environment.
+All 11 phases use **SQLite** with Prisma ORM in development, testing, and production.
 
 ## Phase 1: Foundation and Project Setup (PR 001–010)
 - **PR 001**: Initialize Next.js App Router workspace with TypeScript strict mode
 - **PR 002**: Configure Tailwind CSS, design tokens, and futuristic dark/light theme system
 - **PR 003**: Configure ESLint, Prettier, and repository conventions
-- **PR 004**: Add Docker Compose MySQL 8.4 setup and `.env.example` template
+- **PR 004**: Add SQLite `.env.example` template and local database setup
 - **PR 005**: Add startup environment variable validator (`src/lib/env.ts`)
-- **PR 006**: Configure Prisma MySQL datasource and complete 17-model financial schema
-- **PR 007**: Create initial MySQL migration SQL and seed script (`prisma/seed.ts`)
+- **PR 006**: Configure Prisma SQLite datasource and complete 17-model financial schema
+- **PR 007**: Create SQLite database setup and seed script (`prisma/seed.ts`)
 - **PR 008**: Add decimal-safe financial math library (`src/lib/money.ts`) using `decimal.js`
 - **PR 009**: Add shared UI primitives (shadcn/ui components: Button, Card, Input, Dialog, Badge, etc.)
-- **PR 010**: Add core documentation skeleton (`README.md`, `CONTRIBUTING.md`, `LICENSE`, MySQL setup guide)
+- **PR 010**: Add core documentation skeleton (`README.md`, `CONTRIBUTING.md`, `LICENSE`, SQLite setup guide)
 
 ## Phase 2: Authentication and Onboarding (PR 011–020)
 - **PR 011**: Implement password hashing (`bcryptjs`) and token utilities
@@ -29,7 +29,7 @@ All 11 phases strictly use **MySQL 8.0+** with Prisma ORM. No PostgreSQL or SQLi
 ## Phase 3: Dashboard (PR 021–030)
 - **PR 021**: Build futuristic responsive app shell (sidebar, topbar, mobile drawer, theme toggle)
 - **PR 022**: Add Zustand UI store for sidebar, command state, and currency display
-- **PR 023**: Build dashboard summary API (`GET /api/dashboard`) with aggregated MySQL queries
+- **PR 023**: Build dashboard summary API (`GET /api/dashboard`) with aggregated SQLite queries
 - **PR 024**: Build KPI summary cards (Total Balance, Income, Expenses, Net Cash Flow, Savings Rate)
 - **PR 025**: Build cash-flow interactive chart using Recharts
 - **PR 026**: Build recent transactions & upcoming bills widgets
@@ -126,9 +126,9 @@ All 11 phases strictly use **MySQL 8.0+** with Prisma ORM. No PostgreSQL or SQLi
 - **PR 101**: Audit all API routes for strict ownership checks and Zod validation
 - **PR 102**: Add security headers, CSP, and rate limiting verification
 - **PR 103**: Build Vitest unit test suite (money, auth, analytics, amortization, CSV, insights)
-- **PR 104**: Build MySQL integration test suite gated on `TEST_DATABASE_URL`
+- **PR 104**: Build SQLite integration test suite gated on `TEST_DATABASE_URL`
 - **PR 105**: Add Playwright E2E configuration and auth/dashboard/CRUD test specs
-- **PR 106**: Add GitHub Actions CI/CD workflow with MySQL 8.4 service container
+- **PR 106**: Add GitHub Actions CI/CD workflow with SQLite database setup
 - **PR 107**: Add Vercel deployment configuration (`vercel.json`)
 - **PR 108**: Complete documentation suite (API, DB architecture, testing, deployment, security)
 - **PR 109**: Final ESLint, Prettier, TypeScript strict check, and production build audit

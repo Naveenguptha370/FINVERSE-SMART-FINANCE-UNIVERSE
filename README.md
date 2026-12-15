@@ -1,8 +1,8 @@
 # FINVERSE – Smart Finance Universe
 
-A production-quality, futuristic personal finance management platform built with **Next.js App Router**, **TypeScript (strict mode)**, **Tailwind CSS**, **Framer Motion**, **Recharts**, **Three.js / React Three Fiber**, **Zustand**, **Zod**, **Prisma ORM**, and **MySQL 8.0+ exclusively**.
+A production-quality, futuristic personal finance management platform built with **Next.js App Router**, **TypeScript (strict mode)**, **Tailwind CSS**, **Framer Motion**, **Recharts**, **Three.js / React Three Fiber**, **Zustand**, **Zod**, and **Prisma ORM** with SQLite.
 
-> **Strict Database Rule:** FINVERSE uses **MySQL 8.0+ exclusively** in development, testing, and production. PostgreSQL and SQLite are never configured or used as fallbacks.
+> **Database:** FINVERSE uses SQLite through Prisma for development, tests, and production. Set `DATABASE_URL` to a SQLite file URL.
 
 ## Key Features
 
@@ -27,16 +27,14 @@ A production-quality, futuristic personal finance management platform built with
    ```bash
    cp .env.example .env
    ```
-   Set `DATABASE_URL` to your local MySQL 8.0+ instance (see [docs/MYSQL_SETUP.md](docs/MYSQL_SETUP.md)).
-3. **Ensure local MySQL 8.0+ is running**
-   Create `finverse` and `finverse_test` databases (see [docs/MYSQL_SETUP.md](docs/MYSQL_SETUP.md)).
-4. **Generate Prisma Client, migrate, and seed**
+   The default `DATABASE_URL="file:./dev.db"` works without a separate database server (see [docs/SQLITE_SETUP.md](docs/SQLITE_SETUP.md)).
+3. **Generate Prisma Client, create the database, and seed it**
    ```bash
    npm run db:generate
-   npm run db:migrate
+   npm run db:push
    npm run db:seed
    ```
-5. **Run the app**
+4. **Run the app**
    ```bash
    npm run dev
    ```
@@ -44,7 +42,7 @@ A production-quality, futuristic personal finance management platform built with
 
 ## Documentation
 
-- [MySQL Setup Guide](docs/MYSQL_SETUP.md)
+- [SQLite Setup Guide](docs/SQLITE_SETUP.md)
 - [Database Architecture](docs/DATABASE_ARCHITECTURE.md)
 - [API Reference](docs/API.md)
 - [Testing Guide](docs/TESTING.md)

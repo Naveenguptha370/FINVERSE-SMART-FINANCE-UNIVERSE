@@ -1,6 +1,6 @@
 # Database Architecture
 
-FINVERSE uses **Prisma ORM** with `provider = "mysql"` exclusively.
+FINVERSE uses **Prisma ORM** with `provider = "sqlite"`. The default local database is `prisma/dev.db`.
 
 ## Precision Rules
 - Monetary amounts: `DECIMAL(19, 4)`

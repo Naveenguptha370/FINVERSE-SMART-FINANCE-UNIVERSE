@@ -1,7 +1,7 @@
 # Security Guide
 
 - **Password hashing**: `bcryptjs` with 12 rounds.
-- **Sessions**: DB-backed `Session` records in MySQL with SHA-256 hashed opaque tokens and HS256-signed HttpOnly, `SameSite=Lax`, `Secure` (in prod) cookies.
+- **Sessions**: DB-backed `Session` records in SQLite with SHA-256 hashed opaque tokens and HS256-signed HttpOnly, `SameSite=Lax`, `Secure` (in prod) cookies.
 - **Ownership enforcement**: Every API query filters explicitly by `userId: user.id` from the verified session.
 - **CSRF defense**: Origin/Host header check on state-changing API routes (`enforceSameOrigin`).
 - **Rate limiting**: Sliding-window limiter on auth routes (`enforceRateLimit`).
