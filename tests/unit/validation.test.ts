@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, transactionSchema } from "@/lib/validation";
+import { categoryDeleteSchema, registerSchema, transactionSchema } from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -41,5 +41,10 @@ describe("FINVERSE Zod validation schemas", () => {
       date: "2026-01-01",
     });
     expect(sameAccount.success).toBe(false);
+  });
+
+  it("requires a category ID for category deletion", () => {
+    expect(categoryDeleteSchema.safeParse({ categoryId: "food" }).success).toBe(true);
+    expect(categoryDeleteSchema.safeParse({ categoryId: " " }).success).toBe(false);
   });
 });
