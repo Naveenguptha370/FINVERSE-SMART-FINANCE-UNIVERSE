@@ -83,7 +83,7 @@ export default async function HomePage() {
       <main className="mx-auto max-w-7xl px-6 pb-24 pt-12 sm:pt-20">
         <div className="mx-auto max-w-3xl text-center">
           <Badge variant="cyan" className="mb-5">
-            <ShieldCheck className="h-3.5 w-3.5" /> Powered by Next.js, Prisma ORM &amp; SQLite
+            <ShieldCheck className="h-3.5 w-3.5" /> Powered Exclusively by MySQL 8.0+ &amp; Prisma ORM
           </Badge>
           <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
             Navigate Your Entire{" "}
@@ -107,7 +107,7 @@ export default async function HomePage() {
             </Button>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Decimal-safe accounting · HttpOnly DB-backed sessions · Instant SQLite persistence
+            Decimal-safe accounting · HttpOnly DB-backed sessions · Zero SQLite or PostgreSQL fallbacks
           </p>
         </div>
 

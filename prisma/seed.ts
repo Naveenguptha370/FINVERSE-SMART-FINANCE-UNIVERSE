@@ -5,7 +5,7 @@ import { DEFAULT_CATEGORIES } from "../src/lib/default-categories";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding FINVERSE SQLite database...");
+  console.log("Seeding FINVERSE MySQL database...");
 
   const demoEmail = "demo@finverse.app";
   const passwordHash = await bcrypt.hash("Finverse123!", 12);

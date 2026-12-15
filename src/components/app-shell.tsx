@@ -268,7 +268,7 @@ export function AppShell({
             <div className="hidden items-center gap-2 sm:flex">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-xs font-medium text-muted-foreground">
-                SQLite Ledger Connected
+                MySQL 8 Ledger Connected
               </span>
             </div>
           </div>

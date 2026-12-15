@@ -1,4 +1,4 @@
-export type CategoryType = "INCOME" | "EXPENSE" | "BOTH";
+import { CategoryType } from "@prisma/client";
 
 export interface DefaultCategoryDef {
   name: string;

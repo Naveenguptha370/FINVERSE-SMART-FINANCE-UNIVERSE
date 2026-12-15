@@ -1,6 +1,7 @@
 // ==============================================================================
 // FINVERSE – Smart Finance Universe
-// Database: SQLite via Prisma ORM (zero-setup local persistence).
+// Database: MySQL 8.0+ EXCLUSIVELY via Prisma ORM.
+// Do NOT switch provider to PostgreSQL or SQLite in any environment.
 // ==============================================================================
 
 generator client {
@@ -8,8 +9,97 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------------------
+// Enums
+// ------------------------------------------------------------------------------
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AccountType {
+  CASH
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+  INVESTMENT
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+  BOTH
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+  CANCELLED
+}
+
+enum AssetType {
+  STOCK
+  ETF
+  CRYPTO
+  BOND
+  MUTUAL_FUND
+  REAL_ESTATE
+  CASH
+  OTHER
+}
+
+enum InvestmentTxType {
+  BUY
+  SELL
+  DIVIDEND
+  SPLIT
+  FEE
+}
+
+enum DebtType {
+  CREDIT_CARD
+  MORTGAGE
+  AUTO_LOAN
+  STUDENT_LOAN
+  PERSONAL_LOAN
+  MEDICAL
+  OTHER
+}
+
+enum NotificationType {
+  BUDGET_ALERT
+  BILL_REMINDER
+  GOAL_MILESTONE
+  DEBT_REMINDER
+  SECURITY_ALERT
+  SYSTEM
+}
+
+enum ThemePreference {
+  DARK
+  LIGHT
+  SYSTEM
 }
 
 // ------------------------------------------------------------------------------
@@ -18,19 +108,19 @@ datasource db {
 
 model User {
   id                  String    @id @default(cuid())
-  email               String    @unique
-  name                String
-  passwordHash        String
-  avatarUrl           String?
-  role                String    @default("USER") // USER | ADMIN
-  baseCurrency        String    @default("USD")
+  email               String    @unique @db.VarChar(255)
+  name                String    @db.VarChar(120)
+  passwordHash        String    @db.VarChar(255)
+  avatarUrl           String?   @db.VarChar(500)
+  role                UserRole  @default(USER)
+  baseCurrency        String    @default("USD") @db.Char(3)
   emailVerified       Boolean   @default(false)
   emailVerifiedAt     DateTime?
   onboardingCompleted Boolean   @default(false)
-  monthlyIncomeTarget Decimal   @default(0)
-  passwordResetToken  String?   @unique
+  monthlyIncomeTarget Decimal   @default(0) @db.Decimal(19, 4)
+  passwordResetToken  String?   @unique @db.VarChar(255)
   passwordResetExpiry DateTime?
-  emailVerifyToken    String?   @unique
+  emailVerifyToken    String?   @unique @db.VarChar(255)
   emailVerifyExpiry   DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
@@ -56,9 +146,9 @@ model User {
 model Session {
   id         String   @id @default(cuid())
   userId     String
-  tokenHash  String   @unique
-  userAgent  String?
-  ipAddress  String?
+  tokenHash  String   @unique @db.VarChar(255)
+  userAgent  String?  @db.VarChar(500)
+  ipAddress  String?  @db.VarChar(64)
   expiresAt  DateTime
   lastSeenAt DateTime @default(now())
   createdAt  DateTime @default(now())
@@ -74,22 +164,22 @@ model Session {
 // ------------------------------------------------------------------------------
 
 model Account {
-  id             String   @id @default(cuid())
-  userId         String
-  name           String
-  type           String   // CASH | CHECKING | SAVINGS | CREDIT_CARD | INVESTMENT
-  institution    String?
-  accountMask    String?
-  currency       String   @default("USD")
-  balance        Decimal  @default(0)
-  creditLimit    Decimal?
-  interestRate   Decimal?
-  color          String   @default("#3b82f6")
-  icon           String   @default("wallet")
-  includeInTotal Boolean  @default(true)
-  isArchived     Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id              String      @id @default(cuid())
+  userId          String
+  name            String      @db.VarChar(120)
+  type            AccountType
+  institution     String?     @db.VarChar(120)
+  accountMask     String?     @db.VarChar(12)
+  currency        String      @default("USD") @db.Char(3)
+  balance         Decimal     @default(0) @db.Decimal(19, 4)
+  creditLimit     Decimal?    @db.Decimal(19, 4)
+  interestRate    Decimal?    @db.Decimal(7, 4)
+  color           String      @default("#3b82f6") @db.VarChar(24)
+  icon            String      @default("wallet") @db.VarChar(40)
+  includeInTotal  Boolean     @default(true)
+  isArchived      Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions          Transaction[]          @relation("SourceAccountTransactions")
@@ -107,16 +197,16 @@ model Account {
 // ------------------------------------------------------------------------------
 
 model Category {
-  id        String   @id @default(cuid())
+  id        String       @id @default(cuid())
   userId    String?
-  name      String
-  slug      String
-  type      String   @default("EXPENSE") // INCOME | EXPENSE | BOTH
-  color     String   @default("#06b6d4")
-  icon      String   @default("tag")
-  isSystem  Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  name      String       @db.VarChar(80)
+  slug      String       @db.VarChar(80)
+  type      CategoryType @default(EXPENSE)
+  color     String       @default("#06b6d4") @db.VarChar(24)
+  icon      String       @default("tag") @db.VarChar(40)
+  isSystem  Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
   user                  User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions          Transaction[]
@@ -132,26 +222,26 @@ model Category {
 // ------------------------------------------------------------------------------
 
 model Transaction {
-  id                String   @id @default(cuid())
+  id                String          @id @default(cuid())
   userId            String
   accountId         String
   transferAccountId String?
   categoryId        String?
-  type              String   // INCOME | EXPENSE | TRANSFER
-  amount            Decimal
-  currency          String   @default("USD")
-  exchangeRate      Decimal  @default(1)
-  baseAmount        Decimal
-  description       String
-  merchant          String?
-  notes             String?
+  type              TransactionType
+  amount            Decimal         @db.Decimal(19, 4)
+  currency          String          @default("USD") @db.Char(3)
+  exchangeRate      Decimal         @default(1) @db.Decimal(19, 8)
+  baseAmount        Decimal         @db.Decimal(19, 4)
+  description       String          @db.VarChar(255)
+  merchant          String?         @db.VarChar(120)
+  notes             String?         @db.Text
   date              DateTime
-  tags              String?
-  isRecurring       Boolean  @default(false)
+  tags              String?         @db.VarChar(255)
+  isRecurring       Boolean         @default(false)
   recurringId       String?
-  isReconciled      Boolean  @default(false)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  isReconciled      Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   account         Account               @relation("SourceAccountTransactions", fields: [accountId], references: [id], onDelete: Cascade)
@@ -170,16 +260,16 @@ model Transaction {
 // ------------------------------------------------------------------------------
 
 model Budget {
-  id         String   @id @default(cuid())
-  userId     String
-  name       String
-  month      Int
-  year       Int
-  totalLimit Decimal
-  currency   String   @default("USD")
-  notes      String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id          String   @id @default(cuid())
+  userId      String
+  name        String   @db.VarChar(120)
+  month       Int
+  year        Int
+  totalLimit  Decimal  @db.Decimal(19, 4)
+  currency    String   @default("USD") @db.Char(3)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   categories BudgetCategory[]
@@ -192,7 +282,7 @@ model BudgetCategory {
   id             String   @id @default(cuid())
   budgetId       String
   categoryId     String
-  limitAmount    Decimal
+  limitAmount    Decimal  @db.Decimal(19, 4)
   alertThreshold Int      @default(80)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -209,21 +299,21 @@ model BudgetCategory {
 // ------------------------------------------------------------------------------
 
 model FinancialGoal {
-  id            String    @id @default(cuid())
+  id            String     @id @default(cuid())
   userId        String
-  name          String
-  description   String?
-  targetAmount  Decimal
-  currentAmount Decimal   @default(0)
-  currency      String    @default("USD")
+  name          String     @db.VarChar(120)
+  description   String?    @db.Text
+  targetAmount  Decimal    @db.Decimal(19, 4)
+  currentAmount Decimal    @default(0) @db.Decimal(19, 4)
+  currency      String     @default("USD") @db.Char(3)
   targetDate    DateTime?
-  category      String    @default("Savings")
-  color         String    @default("#10b981")
-  icon          String    @default("target")
-  priority      Int       @default(2)
-  status        String    @default("ACTIVE") // ACTIVE | COMPLETED | PAUSED | CANCELLED
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  category      String     @default("Savings") @db.VarChar(60)
+  color         String     @default("#10b981") @db.VarChar(24)
+  icon          String     @default("target") @db.VarChar(40)
+  priority      Int        @default(2)
+  status        GoalStatus @default(ACTIVE)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   contributions GoalContribution[]
@@ -236,8 +326,8 @@ model GoalContribution {
   id        String   @id @default(cuid())
   goalId    String
   accountId String?
-  amount    Decimal
-  note      String?
+  amount    Decimal  @db.Decimal(19, 4)
+  note      String?  @db.VarChar(255)
   date      DateTime @default(now())
   createdAt DateTime @default(now())
 
@@ -253,20 +343,20 @@ model GoalContribution {
 // ------------------------------------------------------------------------------
 
 model Investment {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   userId          String
-  symbol          String
-  name            String
-  assetType       String   @default("STOCK") // STOCK | ETF | CRYPTO | BOND | MUTUAL_FUND | REAL_ESTATE | CASH | OTHER
-  quantity        Decimal  @default(0)
-  averageCost     Decimal  @default(0)
-  currentPrice    Decimal  @default(0)
-  currency        String   @default("USD")
-  isSimulatedData Boolean  @default(true)
-  lastPriceUpdate DateTime @default(now())
-  notes           String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  symbol          String    @db.VarChar(20)
+  name            String    @db.VarChar(120)
+  assetType       AssetType @default(STOCK)
+  quantity        Decimal   @default(0) @db.Decimal(19, 8)
+  averageCost     Decimal   @default(0) @db.Decimal(19, 4)
+  currentPrice    Decimal   @default(0) @db.Decimal(19, 4)
+  currency        String    @default("USD") @db.Char(3)
+  isSimulatedData Boolean   @default(true)
+  lastPriceUpdate DateTime  @default(now())
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions InvestmentTransaction[]
@@ -276,16 +366,16 @@ model Investment {
 }
 
 model InvestmentTransaction {
-  id           String   @id @default(cuid())
+  id           String           @id @default(cuid())
   investmentId String
-  type         String   // BUY | SELL | DIVIDEND | SPLIT | FEE
-  quantity     Decimal
-  price        Decimal
-  fees         Decimal  @default(0)
-  totalAmount  Decimal
+  type         InvestmentTxType
+  quantity     Decimal          @db.Decimal(19, 8)
+  price        Decimal          @db.Decimal(19, 4)
+  fees         Decimal          @default(0) @db.Decimal(19, 4)
+  totalAmount  Decimal          @db.Decimal(19, 4)
   date         DateTime
-  notes        String?
-  createdAt    DateTime @default(now())
+  notes        String?          @db.VarChar(255)
+  createdAt    DateTime         @default(now())
 
   investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
 
@@ -299,19 +389,19 @@ model InvestmentTransaction {
 model Debt {
   id               String    @id @default(cuid())
   userId           String
-  name             String
-  lender           String?
-  type             String    @default("PERSONAL_LOAN") // CREDIT_CARD | MORTGAGE | AUTO_LOAN | STUDENT_LOAN | PERSONAL_LOAN | MEDICAL | OTHER
-  originalBalance  Decimal
-  currentBalance   Decimal
-  interestRate     Decimal   @default(0)
-  minimumPayment   Decimal   @default(0)
+  name             String    @db.VarChar(120)
+  lender           String?   @db.VarChar(120)
+  type             DebtType  @default(PERSONAL_LOAN)
+  originalBalance  Decimal   @db.Decimal(19, 4)
+  currentBalance   Decimal   @db.Decimal(19, 4)
+  interestRate     Decimal   @default(0) @db.Decimal(7, 4)
+  minimumPayment   Decimal   @default(0) @db.Decimal(19, 4)
   dueDay           Int       @default(1)
   startDate        DateTime  @default(now())
   targetPayoffDate DateTime?
-  currency         String    @default("USD")
+  currency         String    @default("USD") @db.Char(3)
   isPaidOff        Boolean   @default(false)
-  notes            String?
+  notes            String?   @db.Text
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -326,11 +416,11 @@ model DebtPayment {
   id        String   @id @default(cuid())
   debtId    String
   accountId String?
-  amount    Decimal
-  principal Decimal
-  interest  Decimal
+  amount    Decimal  @db.Decimal(19, 4)
+  principal Decimal  @db.Decimal(19, 4)
+  interest  Decimal  @db.Decimal(19, 4)
   date      DateTime @default(now())
-  notes     String?
+  notes     String?  @db.VarChar(255)
   createdAt DateTime @default(now())
 
   debt    Debt     @relation(fields: [debtId], references: [id], onDelete: Cascade)
@@ -345,23 +435,23 @@ model DebtPayment {
 // ------------------------------------------------------------------------------
 
 model RecurringTransaction {
-  id          String    @id @default(cuid())
+  id          String              @id @default(cuid())
   userId      String
   accountId   String
   categoryId  String?
-  type        String    @default("EXPENSE") // INCOME | EXPENSE | TRANSFER
-  amount      Decimal
-  currency    String    @default("USD")
-  description String
-  merchant    String?
-  frequency   String    @default("MONTHLY") // DAILY | WEEKLY | BIWEEKLY | MONTHLY | QUARTERLY | YEARLY
+  type        TransactionType     @default(EXPENSE)
+  amount      Decimal             @db.Decimal(19, 4)
+  currency    String              @default("USD") @db.Char(3)
+  description String              @db.VarChar(255)
+  merchant    String?             @db.VarChar(120)
+  frequency   RecurrenceFrequency @default(MONTHLY)
   startDate   DateTime
   nextDueDate DateTime
   endDate     DateTime?
-  isActive    Boolean   @default(true)
-  autoPost    Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  isActive    Boolean             @default(true)
+  autoPost    Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -377,16 +467,16 @@ model RecurringTransaction {
 // ------------------------------------------------------------------------------
 
 model Notification {
-  id        String    @id @default(cuid())
+  id        String           @id @default(cuid())
   userId    String
-  type      String    @default("SYSTEM") // BUDGET_ALERT | BILL_REMINDER | GOAL_MILESTONE | DEBT_REMINDER | SECURITY_ALERT | SYSTEM
-  title     String
-  message   String
-  link      String?
-  isRead    Boolean   @default(false)
+  type      NotificationType @default(SYSTEM)
+  title     String           @db.VarChar(160)
+  message   String           @db.Text
+  link      String?          @db.VarChar(255)
+  isRead    Boolean          @default(false)
   readAt    DateTime?
   metadata  Json?
-  createdAt DateTime  @default(now())
+  createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -398,21 +488,21 @@ model Notification {
 // ------------------------------------------------------------------------------
 
 model UserPreference {
-  id                 String   @id @default(cuid())
-  userId             String   @unique
-  theme              String   @default("DARK") // DARK | LIGHT | SYSTEM
-  currency           String   @default("USD")
-  locale             String   @default("en-US")
-  dateFormat         String   @default("MMM dd, yyyy")
-  fiscalMonthStart   Int      @default(1)
-  emailNotifications Boolean  @default(true)
-  budgetAlerts       Boolean  @default(true)
-  billReminders      Boolean  @default(true)
-  goalMilestones     Boolean  @default(true)
-  enable3DVisuals    Boolean  @default(true)
-  hideBalances       Boolean  @default(false)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                  String          @id @default(cuid())
+  userId              String          @unique
+  theme               ThemePreference @default(DARK)
+  currency            String          @default("USD") @db.Char(3)
+  locale              String          @default("en-US") @db.VarChar(16)
+  dateFormat          String          @default("MMM dd, yyyy") @db.VarChar(24)
+  fiscalMonthStart    Int             @default(1)
+  emailNotifications  Boolean         @default(true)
+  budgetAlerts        Boolean         @default(true)
+  billReminders       Boolean         @default(true)
+  goalMilestones      Boolean         @default(true)
+  enable3DVisuals     Boolean         @default(true)
+  hideBalances        Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -422,15 +512,15 @@ model UserPreference {
 // ------------------------------------------------------------------------------
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  userId    String?
-  action    String
-  entity    String
-  entityId  String?
-  ipAddress String?
-  userAgent String?
-  metadata  Json?
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String   @db.VarChar(80)
+  entity     String   @db.VarChar(60)
+  entityId   String?  @db.VarChar(64)
+  ipAddress  String?  @db.VarChar(64)
+  userAgent  String?  @db.VarChar(500)
+  metadata   Json?
+  createdAt  DateTime @default(now())
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
