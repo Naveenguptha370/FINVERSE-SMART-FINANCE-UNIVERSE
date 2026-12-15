@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, transactionSchema } from "@/lib/validation";
+import { investmentUpdateSchema, registerSchema, transactionSchema } from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -41,5 +41,12 @@ describe("FINVERSE Zod validation schemas", () => {
       date: "2026-01-01",
     });
     expect(sameAccount.success).toBe(false);
+  });
+
+  it("accepts holding metadata and price updates without changing transaction quantities", () => {
+    expect(investmentUpdateSchema.safeParse({ name: "Broad Market ETF", currentPrice: 125.5 }).success).toBe(true);
+    expect(investmentUpdateSchema.safeParse({ quantity: 10 }).success).toBe(false);
+    expect(investmentUpdateSchema.safeParse({ currentPrice: -1 }).success).toBe(false);
+    expect(investmentUpdateSchema.safeParse({}).success).toBe(false);
   });
 });

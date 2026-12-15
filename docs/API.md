@@ -24,6 +24,7 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 | `/api/goals` | GET, POST | List goals with monthly pace or create goal |
 | `/api/goals/[id]/contributions` | POST | Atomic contribution & milestone notifications |
 | `/api/investments` | GET, POST | Portfolio summary, allocation & add holding |
+| `/api/investments/[id]` | GET, PATCH, DELETE | Read, update, or delete an owned holding and its transaction history |
 | `/api/investments/[id]/transactions` | POST | Record buy/sell/dividend/fee |
 | `/api/debts` | GET, POST | Debts summary, weighted APR & amortization |
 | `/api/debts/[id]/payments` | POST | Atomic debt payment with principal/interest split |
