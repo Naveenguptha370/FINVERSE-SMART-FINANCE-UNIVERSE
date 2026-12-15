@@ -141,6 +141,7 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
 
     return {
       ...session.user,
+      role: session.user.role === "ADMIN" ? "ADMIN" : "USER",
       sessionId: session.id,
     };
   } catch {

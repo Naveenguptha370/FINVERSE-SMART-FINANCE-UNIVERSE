@@ -3,11 +3,7 @@ import { z } from "zod";
 const serverEnvSchema = z.object({
   DATABASE_URL: z
     .string()
-    .min(1, "DATABASE_URL is required and must point to a MySQL 8.0+ database.")
-    .refine(
-      (val) => val.startsWith("mysql://") || val.startsWith("mysqls://"),
-      "Invalid DATABASE_URL: FINVERSE strictly requires MySQL (mysql:// or mysqls://). PostgreSQL and SQLite are not permitted."
-    ),
+    .min(1, "DATABASE_URL is required (e.g. file:./dev.db for SQLite)."),
   SESSION_SECRET: z
     .string()
     .min(32, "SESSION_SECRET must be at least 32 characters long.")
@@ -24,9 +20,6 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 let cachedEnv: ServerEnv | null = null;
 
-/**
- * Validates server environment variables without ever falling back to SQLite or PostgreSQL.
- */
 export function getEnv(): ServerEnv {
   if (cachedEnv) return cachedEnv;
 
@@ -45,9 +38,7 @@ export function getEnv(): ServerEnv {
     const details = parsed.error.issues
       .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
       .join("\n");
-    throw new Error(
-      `[FINVERSE] Invalid environment configuration:\n${details}\nSee .env.example and docs/MYSQL_SETUP.md.`
-    );
+    throw new Error(`[FINVERSE] Invalid environment configuration:\n${details}`);
   }
 
   cachedEnv = parsed.data;
@@ -64,7 +55,6 @@ export function getSessionSecret(): string {
       "[FINVERSE] SESSION_SECRET must be set to a random string of at least 32 characters in production."
     );
   }
-  // Ephemeral development-only fallback (never used in production)
   return "finverse-local-development-secret-key-do-not-use-in-prod-2026";
 }
 

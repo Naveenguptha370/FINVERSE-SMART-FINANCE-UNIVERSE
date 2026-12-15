@@ -6,14 +6,14 @@ export async function GET() {
     await prisma.$queryRaw`SELECT 1`;
     return NextResponse.json({
       status: "ok",
-      database: "mysql",
+      database: "sqlite",
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
     return NextResponse.json(
       {
         status: "error",
-        database: "mysql",
+        database: "sqlite",
         message: formatDatabaseError(error),
       },
       { status: 503 }
