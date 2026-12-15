@@ -28,10 +28,8 @@ A production-quality, futuristic personal finance management platform built with
    cp .env.example .env
    ```
    Set `DATABASE_URL` to your local MySQL 8.0+ instance (see [docs/MYSQL_SETUP.md](docs/MYSQL_SETUP.md)).
-3. **Start MySQL (optional Docker)**
-   ```bash
-   docker compose up -d
-   ```
+3. **Ensure local MySQL 8.0+ is running**
+   Create `finverse` and `finverse_test` databases (see [docs/MYSQL_SETUP.md](docs/MYSQL_SETUP.md)).
 4. **Generate Prisma Client, migrate, and seed**
    ```bash
    npm run db:generate
