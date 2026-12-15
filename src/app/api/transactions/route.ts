@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
 
     const baseAmount = roundMoney(mulMoney(data.amount, data.exchangeRate), 4);
 
-    // Atomic MySQL transaction ensuring ledger and account balances stay strictly consistent
+    // Atomic database transaction ensuring ledger and account balances stay strictly consistent
     const created = await prisma.$transaction(async (tx) => {
       const record = await tx.transaction.create({
         data: {

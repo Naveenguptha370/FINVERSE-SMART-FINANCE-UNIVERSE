@@ -61,7 +61,7 @@ export default function SecuritySettingsPage() {
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm("Permanently delete your FINVERSE account and all MySQL financial records?")) {
+    if (!window.confirm("Permanently delete your FINVERSE account and all SQLite financial records?")) {
       return;
     }
     const res = await fetch("/api/settings", { method: "DELETE" });
@@ -106,7 +106,7 @@ export default function SecuritySettingsPage() {
       <Card className="glass-card">
         <CardHeader>
           <CardTitle>Active Sessions</CardTitle>
-          <CardDescription>Database-backed sessions stored in MySQL</CardDescription>
+          <CardDescription>Database-backed sessions stored in SQLite</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {sessions.map((s) => (

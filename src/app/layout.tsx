@@ -16,7 +16,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "FINVERSE – Smart Finance Universe",
   description:
-    "Futuristic personal finance platform powered by Next.js, Prisma, and MySQL. Track accounts, transactions, budgets, goals, investments, debts, and AI-grounded insights.",
+    "Futuristic personal finance platform powered by Next.js, Prisma, and SQLite. Track accounts, transactions, budgets, goals, investments, debts, and AI-grounded insights.",
 };
 
 export default function RootLayout({

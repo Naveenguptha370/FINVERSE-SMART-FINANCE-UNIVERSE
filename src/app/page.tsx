@@ -44,7 +44,7 @@ const FEATURES = [
   {
     icon: Sparkles,
     title: "Grounded AI Insights",
-    desc: "Read-only Q&A and spending analysis derived strictly from your authorized MySQL records.",
+    desc: "Read-only Q&A and spending analysis derived strictly from your authorized SQLite records.",
   },
 ];
 
