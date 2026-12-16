@@ -2,7 +2,7 @@
   "name": "finverse",
   "version": "1.0.0",
   "private": true,
-  "description": "FINVERSE – Smart Finance Universe. Full-stack personal finance platform powered by Next.js, Prisma, and MySQL.",
+  "description": "FINVERSE – Smart Finance Universe. Full-stack personal finance platform powered by Next.js, Prisma, and SQLite.",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "prisma generate && next build",

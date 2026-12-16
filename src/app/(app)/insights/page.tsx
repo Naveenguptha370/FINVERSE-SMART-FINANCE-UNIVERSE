@@ -72,7 +72,7 @@ export default function InsightsPage() {
           <Badge variant="violet"><Sparkles className="h-3 w-3" /> AI-Generated</Badge>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Grounded analysis derived strictly from your authorized MySQL records
+          Grounded analysis derived strictly from your authorized SQLite records
         </p>
       </div>
 

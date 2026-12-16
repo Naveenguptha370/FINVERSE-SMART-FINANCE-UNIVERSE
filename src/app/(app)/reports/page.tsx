@@ -63,7 +63,7 @@ export default function ReportsPage() {
         <CardContent className="flex items-start gap-3 p-5 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
           <p>
-            All CSV exports are generated strictly from your authenticated MySQL records and apply
+            All CSV exports are generated strictly from your authenticated SQLite records and apply
             spreadsheet formula-injection escaping (`CWE-1236`) so they are safe to open in Excel,
             Numbers, or Google Sheets.
           </p>

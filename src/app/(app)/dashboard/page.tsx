@@ -134,7 +134,7 @@ export default function DashboardPage() {
           <CardTitle className="flex items-center gap-2 text-rose-400">
             <AlertTriangle className="h-5 w-5" /> Unable to load financial overview
           </CardTitle>
-          <CardDescription>{error || "Check MySQL database connectivity."}</CardDescription>
+          <CardDescription>{error || "Check SQLite database file access."}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -232,7 +232,7 @@ export default function DashboardPage() {
         <Card className={`glass-card ${show3DUniverse ? "lg:col-span-2" : "lg:col-span-3"}`}>
           <CardHeader>
             <CardTitle>Cash Flow Trajectory (6 Months)</CardTitle>
-            <CardDescription>Monthly income vs expenses from your MySQL ledger</CardDescription>
+          <CardDescription>Monthly income vs expenses from your SQLite ledger</CardDescription>
           </CardHeader>
           <CardContent className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">

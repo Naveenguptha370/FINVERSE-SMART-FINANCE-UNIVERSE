@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 
 const testDbUrl = process.env.TEST_DATABASE_URL;
-const isMySqlTestConfigured = Boolean(testDbUrl && testDbUrl.startsWith("mysql"));
+const isSqliteTestConfigured = Boolean(testDbUrl && testDbUrl.startsWith("file:"));
 
-describe("MySQL integration verification (strictly MySQL, zero SQLite fallback)", () => {
-  it.skipIf(!isMySqlTestConfigured)("connects to dedicated MySQL test database", async () => {
+describe("SQLite integration verification", () => {
+  it.skipIf(!isSqliteTestConfigured)("connects to the dedicated SQLite test database", async () => {
     const prisma = new PrismaClient({
       datasources: { db: { url: testDbUrl! } },
     });

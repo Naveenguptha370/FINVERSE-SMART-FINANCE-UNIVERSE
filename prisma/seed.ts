@@ -534,7 +534,7 @@ async function main() {
         userId: user.id,
         type: "SYSTEM",
         title: "Welcome to FINVERSE",
-        message: `Connected ${investmentAcc.name} and demo workspace with MySQL persistence.`,
+        message: `Connected ${investmentAcc.name} and demo workspace with SQLite persistence.`,
         link: "/dashboard",
       },
     ],

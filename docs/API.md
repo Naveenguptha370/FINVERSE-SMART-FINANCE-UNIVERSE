@@ -4,7 +4,7 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 
 | Endpoint | Methods | Purpose |
 |---|---|---|
-| `/api/health` | GET | Verify live MySQL connectivity |
+| `/api/health` | GET | Verify SQLite database connectivity |
 | `/api/auth/register` | POST | Register user, create default categories & session |
 | `/api/auth/login` | POST | Verify credentials & create DB-backed session |
 | `/api/auth/logout` | POST | Destroy session & clear cookie |

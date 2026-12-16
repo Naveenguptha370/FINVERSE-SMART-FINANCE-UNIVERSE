@@ -46,7 +46,7 @@ export default function RegisterPage() {
       router.push("/onboarding");
       router.refresh();
     } catch {
-      toast.error("Network error. Ensure server and MySQL are running.");
+      toast.error("Network error. Ensure the server is running and DATABASE_URL points to a writable SQLite file.");
     } finally {
       setSubmitting(false);
     }
