@@ -81,7 +81,7 @@ export function formatCurrency(
       style: "currency",
       currency,
       notation: options?.compact ? "compact" : "standard",
-      minimumFractionDigits: options?.hideDecimals ? 0 : 2,
+      minimumFractionDigits: options?.compact || options?.hideDecimals ? 0 : 2,
       maximumFractionDigits: options?.compact ? 1 : options?.hideDecimals ? 0 : 2,
     }).format(numeric);
   } catch {
