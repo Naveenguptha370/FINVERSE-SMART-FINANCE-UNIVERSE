@@ -33,7 +33,15 @@ export async function GET(request: NextRequest) {
         where: { userId: user.id },
         orderBy: { symbol: "asc" },
       });
-      headers = ["Symbol", "Name", "Type", "Quantity", "Average Cost", "Current Price", "Simulated Data"];
+      headers = [
+        "Symbol",
+        "Name",
+        "Type",
+        "Quantity",
+        "Average Cost",
+        "Current Price",
+        "Simulated Data",
+      ];
       rows = investments.map((i) => [
         i.symbol,
         i.name,
@@ -43,6 +51,31 @@ export async function GET(request: NextRequest) {
         toMoneyString(i.currentPrice),
         String(i.isSimulatedData),
       ]);
+    } else if (reportType === "debts") {
+      const debts = await prisma.debt.findMany({
+        where: { userId: user.id },
+        orderBy: [{ isPaidOff: "asc" }, { interestRate: "desc" }],
+      });
+      headers = [
+        "Name",
+        "Lender",
+        "Type",
+        "Original Balance",
+        "Current Balance",
+        "Interest Rate",
+        "Minimum Payment",
+        "Paid Off",
+      ];
+      rows = debts.map((d) => [
+        d.name,
+        d.lender ?? "",
+        d.type,
+        toMoneyString(d.originalBalance),
+        toMoneyString(d.currentBalance),
+        String(d.interestRate),
+        toMoneyString(d.minimumPayment),
+        String(d.isPaidOff),
+      ]);
     } else {
       const transactions = await prisma.transaction.findMany({
         where: { userId: user.id },
@@ -50,7 +83,16 @@ export async function GET(request: NextRequest) {
         orderBy: { date: "desc" },
         take: 2000,
       });
-      headers = ["Date", "Type", "Description", "Merchant", "Category", "Account", "Currency", "Amount"];
+      headers = [
+        "Date",
+        "Type",
+        "Description",
+        "Merchant",
+        "Category",
+        "Account",
+        "Currency",
+        "Amount",
+      ];
       rows = transactions.map((t) => [
         t.date.toISOString().slice(0, 10),
         t.type,
@@ -63,9 +105,10 @@ export async function GET(request: NextRequest) {
       ]);
     }
 
-    const csv = [headers.map(escapeCsvCell).join(","), ...rows.map((r) => r.map(escapeCsvCell).join(","))].join(
-      "\r\n"
-    );
+    const csv = [
+      headers.map(escapeCsvCell).join(","),
+      ...rows.map((r) => r.map(escapeCsvCell).join(",")),
+    ].join("\r\n");
 
     return new NextResponse(csv, {
       status: 200,
