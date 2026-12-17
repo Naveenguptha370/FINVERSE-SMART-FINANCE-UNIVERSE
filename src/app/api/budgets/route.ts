@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { budgetSchema } from "@/lib/validation";
@@ -6,13 +7,20 @@ import { handleApiError } from "@/lib/errors";
 import { addMoney, calculatePercentage, sumMoney, toNumber } from "@/lib/money";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
+const budgetQuerySchema = z.object({
+  month: z.coerce.number().int().min(1).max(12),
+  year: z.coerce.number().int().min(2020).max(2100),
+});
+
 export async function GET(request: NextRequest) {
   try {
     const user = await requireUser();
     const { searchParams } = new URL(request.url);
     const now = new Date();
-    const month = Number(searchParams.get("month") || now.getMonth() + 1);
-    const year = Number(searchParams.get("year") || now.getFullYear());
+    const { month, year } = budgetQuerySchema.parse({
+      month: searchParams.get("month") ?? now.getMonth() + 1,
+      year: searchParams.get("year") ?? now.getFullYear(),
+    });
 
     const start = new Date(year, month - 1, 1);
     const end = new Date(year, month, 0, 23, 59, 59, 999);
