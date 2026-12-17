@@ -3,13 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { investmentTxSchema } from "@/lib/validation";
 import { AppError, handleApiError } from "@/lib/errors";
-import { addMoney, divMoney, mulMoney, subMoney, toNumber } from "@/lib/money";
+import { addMoney, divMoney, mulMoney, subMoney, toDecimal, toNumber } from "@/lib/money";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
-export async function POST(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     enforceSameOrigin(request);
     const user = await requireUser();
@@ -19,6 +16,14 @@ export async function POST(
 
     const investment = await prisma.investment.findFirst({ where: { id, userId: user.id } });
     if (!investment) throw new AppError("Investment holding not found.", 404, "NOT_FOUND");
+
+    if (data.type === "SELL" && toDecimal(data.quantity).gt(toDecimal(investment.quantity))) {
+      throw new AppError(
+        "Sell quantity cannot exceed your current holding quantity.",
+        400,
+        "INSUFFICIENT_HOLDINGS"
+      );
+    }
 
     const totalAmount = addMoney(mulMoney(data.quantity, data.price), data.fees);
 
