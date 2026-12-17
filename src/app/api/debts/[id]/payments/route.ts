@@ -6,10 +6,7 @@ import { AppError, handleApiError } from "@/lib/errors";
 import { divMoney, mulMoney, roundMoney, subMoney, toDecimal, toNumber } from "@/lib/money";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
-export async function POST(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     enforceSameOrigin(request);
     const user = await requireUser();
@@ -19,6 +16,9 @@ export async function POST(
 
     const debt = await prisma.debt.findFirst({ where: { id, userId: user.id } });
     if (!debt) throw new AppError("Debt record not found.", 404, "NOT_FOUND");
+    if (debt.isPaidOff || toDecimal(debt.currentBalance).lte(0)) {
+      throw new AppError("This debt is already paid off.", 400, "DEBT_ALREADY_PAID");
+    }
 
     if (data.accountId) {
       const account = await prisma.account.findFirst({
