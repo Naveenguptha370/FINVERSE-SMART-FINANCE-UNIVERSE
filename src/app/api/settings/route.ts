@@ -61,7 +61,12 @@ export async function PATCH(request: NextRequest) {
           monthlyIncomeTarget: data.monthlyIncomeTarget,
         },
       });
-      await logAudit({ userId: user.id, action: "PROFILE_UPDATE", entity: "User", entityId: user.id });
+      await logAudit({
+        userId: user.id,
+        action: "PROFILE_UPDATE",
+        entity: "User",
+        entityId: user.id,
+      });
       return NextResponse.json({ success: true });
     }
 
@@ -81,8 +86,16 @@ export async function PATCH(request: NextRequest) {
       const valid = await verifyPassword(data.currentPassword, record.passwordHash);
       if (!valid) throw new AppError("Current password is incorrect.", 400, "INVALID_PASSWORD");
       const newHash = await hashPassword(data.newPassword);
-      await prisma.user.update({ where: { id: user.id }, data: { passwordHash: newHash } });
-      await logAudit({ userId: user.id, action: "PASSWORD_CHANGE", entity: "User", entityId: user.id });
+      await prisma.$transaction([
+        prisma.user.update({ where: { id: user.id }, data: { passwordHash: newHash } }),
+        prisma.session.deleteMany({ where: { userId: user.id, id: { not: user.sessionId } } }),
+      ]);
+      await logAudit({
+        userId: user.id,
+        action: "PASSWORD_CHANGE",
+        entity: "User",
+        entityId: user.id,
+      });
       return NextResponse.json({ success: true });
     }
 
