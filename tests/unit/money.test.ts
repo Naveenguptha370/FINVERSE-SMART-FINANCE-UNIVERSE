@@ -2,11 +2,22 @@ import { describe, expect, it } from "vitest";
 import {
   addMoney,
   calculateAmortizationSchedule,
+  calculateCagr,
+  calculateCompoundGrowth,
+  calculateDebtToAssetRatio,
+  calculateNetWorth,
   calculatePercentage,
   calculateSavingsRate,
+  clampMoney,
+  divMoney,
   escapeCsvCell,
+  formatCurrency,
+  isZeroMoney,
+  mulMoney,
+  roundMoney,
   subMoney,
   sumMoney,
+  toDecimal,
   toMoneyString,
 } from "@/lib/money";
 
@@ -19,6 +30,23 @@ describe("FINVERSE decimal-safe financial math", () => {
     const total = sumMoney(["19.99", "0.01", "100.50"]);
     expect(toMoneyString(total)).toBe("120.50");
     expect(toMoneyString(subMoney(total, "20.50"))).toBe("100.00");
+  });
+
+  it("handles multiplication, division by zero, and half-up rounding", () => {
+    expect(toMoneyString(mulMoney("12.345", 2))).toBe("24.69");
+    expect(toMoneyString(divMoney(100, 0))).toBe("0.00");
+    expect(toMoneyString(divMoney(10, 3))).toBe("3.33");
+    expect(roundMoney("1.005", 2).toFixed(2)).toBe("1.01");
+    expect(toDecimal(null).toNumber()).toBe(0);
+    expect(toDecimal("invalid").toNumber()).toBe(0);
+  });
+
+  it("clamps monetary bounds and detects near-zero amounts", () => {
+    expect(toMoneyString(clampMoney(-10, 0, 100))).toBe("0.00");
+    expect(toMoneyString(clampMoney(150, 0, 100))).toBe("100.00");
+    expect(toMoneyString(clampMoney(42.5, 0, 100))).toBe("42.50");
+    expect(isZeroMoney("0.001")).toBe(true);
+    expect(isZeroMoney("0.01")).toBe(false);
   });
 
   it("computes percentages safely including division by zero", () => {
