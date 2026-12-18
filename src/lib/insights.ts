@@ -217,6 +217,13 @@ export function answerFinancialQuestion(question: string, snapshot: FinancialSna
   if (q.includes("goal")) {
     return `You currently have ${snapshot.activeGoalsCount} active savings goal(s) with an overall progress of ${snapshot.goalsProgress.toFixed(1)}%.`;
   }
+  if (q.includes("emergency") || q.includes("runway")) {
+    if (snapshot.monthlyExpenses <= 0) {
+      return `Your liquid balance is ${fmt(snapshot.totalBalance)}, and no monthly expenses are recorded yet to estimate runway months.`;
+    }
+    const months = snapshot.totalBalance / snapshot.monthlyExpenses;
+    return `Based on ${fmt(snapshot.monthlyExpenses)} in monthly expenses, your liquid balance of ${fmt(snapshot.totalBalance)} represents approximately ${months.toFixed(1)} months of runway.`;
+  }
 
   return `Here is your current grounded snapshot: Net Worth ${fmt(netWorth)} | Liquid Balances ${fmt(snapshot.totalBalance)} | Monthly Income ${fmt(snapshot.monthlyIncome)} | Monthly Expenses ${fmt(snapshot.monthlyExpenses)} | Debt ${fmt(snapshot.totalDebt)} | Investments ${fmt(snapshot.totalInvestments)}. Try asking about "net worth", "top spending", "savings rate", "budget", "debt", or "goals".`;
 }
