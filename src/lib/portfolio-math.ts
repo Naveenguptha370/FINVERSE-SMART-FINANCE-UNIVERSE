@@ -91,3 +91,43 @@ export function computeAssetAllocation(
     }))
     .sort((a, b) => b.value - a.value);
 }
+
+/**
+ * Updates position quantity, weighted average cost, and realized P&L for BUY or SELL trades.
+ */
+export function applyInvestmentTrade(params: {
+  currentQuantity: DecimalInput;
+  currentAverageCost: DecimalInput;
+  action: "BUY" | "SELL";
+  tradeQuantity: DecimalInput;
+  tradePrice: DecimalInput;
+  fees?: DecimalInput;
+}): { nextQuantity: number; nextAverageCost: number; realizedGainLoss: number } {
+  const curQty = toDecimal(params.currentQuantity);
+  const curAvg = toDecimal(params.currentAverageCost);
+  const qty = toDecimal(params.tradeQuantity);
+  const price = toDecimal(params.tradePrice);
+  const fees = toDecimal(params.fees ?? 0);
+
+  if (params.action === "BUY") {
+    const prevCost = curQty.times(curAvg);
+    const addedCost = qty.times(price).plus(fees);
+    const nextQty = curQty.plus(qty);
+    const nextAvg = nextQty.gt(0) ? prevCost.plus(addedCost).dividedBy(nextQty) : curAvg;
+    return {
+      nextQuantity: toNumber(nextQty, 6),
+      nextAverageCost: toNumber(nextAvg, 2),
+      realizedGainLoss: 0,
+    };
+  }
+
+  const soldQty = qty.gt(curQty) ? curQty : qty;
+  const nextQty = curQty.minus(soldQty);
+  const proceeds = soldQty.times(price).minus(fees);
+  const cost = soldQty.times(curAvg);
+  return {
+    nextQuantity: toNumber(nextQty, 6),
+    nextAverageCost: nextQty.gt(0) ? toNumber(curAvg, 2) : 0,
+    realizedGainLoss: toNumber(proceeds.minus(cost), 2),
+  };
+}
