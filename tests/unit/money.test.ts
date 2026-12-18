@@ -84,4 +84,20 @@ describe("FINVERSE decimal-safe financial math", () => {
     expect(formatCurrency(1500000, "USD", "en-US", { compact: true })).toContain("1.5M");
     expect(formatCurrency(99.5, "INVALID_CODE")).toBe("INVALID_CODE 99.50");
   });
+
+  it("projects compound growth, CAGR, net worth, and debt-to-asset ratio", () => {
+    const projected = calculateCompoundGrowth({
+      principal: 10000,
+      annualRatePct: 12,
+      years: 1,
+      monthlyContribution: 100,
+    });
+    expect(projected).toBeGreaterThan(12400);
+    expect(calculateCagr(10000, 12100, 2)).toBe(10);
+    expect(calculateCagr(0, 12100, 2)).toBe(0);
+    expect(calculateNetWorth({ liquidBalances: 15000, investments: 20000, liabilities: 5000 })).toBe(30000);
+    expect(calculateDebtToAssetRatio(5000, 25000)).toBe(20);
+    expect(calculateDebtToAssetRatio(5000, 0)).toBe(100);
+    expect(calculateDebtToAssetRatio(0, 25000)).toBe(0);
+  });
 });
