@@ -80,4 +80,33 @@ describe("FINVERSE Zod validation schemas", () => {
     });
     expect(badRecurring.success).toBe(false);
   });
+
+  it("validates budgets, goals, and goal contributions", () => {
+    expect(
+      budgetSchema.safeParse({
+        name: "May Budget",
+        month: 13,
+        year: 2026,
+        totalLimit: 3000,
+      }).success
+    ).toBe(false);
+
+    expect(
+      budgetSchema.safeParse({
+        name: "May Budget",
+        month: 5,
+        year: 2026,
+        totalLimit: 3000,
+        categories: [{ categoryId: "cat1", limitAmount: 500 }],
+      }).success
+    ).toBe(true);
+
+    expect(
+      goalSchema.safeParse({ name: "Emergency Fund", targetAmount: 10000 }).success
+    ).toBe(true);
+
+    expect(
+      goalContributionSchema.safeParse({ amount: 0 }).success
+    ).toBe(false);
+  });
 });
