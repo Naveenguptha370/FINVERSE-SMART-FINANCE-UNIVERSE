@@ -108,6 +108,10 @@ export interface AuthenticatedUser {
   sessionId: string;
 }
 
+export function isSessionExpired(expiresAt: Date, now: Date = new Date()): boolean {
+  return expiresAt.getTime() <= now.getTime();
+}
+
 export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   try {
     const cookieStore = await cookies();
@@ -135,7 +139,7 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
       },
     });
 
-    if (!session || session.userId !== payload.uid || session.expiresAt < new Date()) {
+    if (!session || session.userId !== payload.uid || isSessionExpired(session.expiresAt)) {
       return null;
     }
 
