@@ -31,3 +31,18 @@ export const DEFAULT_CATEGORIES: DefaultCategoryDef[] = [
   { name: "Investments", slug: "investments", type: "BOTH", color: "#8b5cf6", icon: "bar-chart-3" },
   { name: "Transfers", slug: "transfers", type: "BOTH", color: "#64748b", icon: "arrow-left-right" },
 ];
+
+/**
+ * Filters default categories matching a transaction direction (including BOTH).
+ */
+export function getCategoriesByType(type: "INCOME" | "EXPENSE"): DefaultCategoryDef[] {
+  return DEFAULT_CATEGORIES.filter((cat) => cat.type === type || cat.type === "BOTH");
+}
+
+/**
+ * Looks up a default category template by slug (case-insensitive).
+ */
+export function findCategoryTemplate(slug: string): DefaultCategoryDef | undefined {
+  const normalized = slug.trim().toLowerCase();
+  return DEFAULT_CATEGORIES.find((cat) => cat.slug === normalized);
+}
