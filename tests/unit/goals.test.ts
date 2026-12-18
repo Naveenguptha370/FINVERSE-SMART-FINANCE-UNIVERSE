@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateGoalRemaining,
   calculateMonthlyPaceRequired,
+  detectReachedMilestones,
   estimateGoalCompletionMonths,
 } from "@/lib/goals-math";
 
@@ -47,5 +48,31 @@ describe("FINVERSE goals math engine", () => {
         monthlyContribution: 0,
       })
     ).toBeNull();
+  });
+
+  it("detects newly crossed milestones without repeating older thresholds", () => {
+    expect(
+      detectReachedMilestones({
+        previousAmount: 200,
+        newAmount: 550,
+        targetAmount: 1000,
+      })
+    ).toEqual([25, 50]);
+
+    expect(
+      detectReachedMilestones({
+        previousAmount: 600,
+        newAmount: 1000,
+        targetAmount: 1000,
+      })
+    ).toEqual([75, 100]);
+
+    expect(
+      detectReachedMilestones({
+        previousAmount: 300,
+        newAmount: 450,
+        targetAmount: 1000,
+      })
+    ).toEqual([]);
   });
 });
