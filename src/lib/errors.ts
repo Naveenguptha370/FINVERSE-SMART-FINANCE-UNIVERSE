@@ -30,6 +30,13 @@ export function handleApiError(error: unknown) {
     );
   }
 
+  if (error instanceof SyntaxError) {
+    return NextResponse.json(
+      { error: "Malformed JSON request body.", code: "INVALID_JSON" },
+      { status: 400 }
+    );
+  }
+
   if (error instanceof ZodError) {
     return NextResponse.json(
       {
