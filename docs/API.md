@@ -25,7 +25,7 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 | `/api/goals/[id]/contributions` | POST | Atomic contribution & milestone notifications |
 | `/api/investments` | GET, POST | Portfolio summary, allocation & add holding |
 | `/api/investments/[id]/transactions` | POST | Record buy/sell/dividend/fee |
-| `/api/debts` | GET, POST | Debts summary, weighted APR & amortization |
+| `/api/debts` | GET, POST | Debts summary, weighted APR, strategy comparison & amortization |
 | `/api/debts/[id]/payments` | POST | Atomic debt payment with principal/interest split |
 | `/api/analytics` | GET | Multi-period cash flow, net worth, category breakdown |
 | `/api/reports/export` | GET | Formula-safe CSV export (`transactions`, `accounts`, `investments`) |
@@ -33,3 +33,14 @@ All endpoints except `/api/health` and `/api/auth/*` require an authenticated Ht
 | `/api/notifications` | GET, PATCH | List notifications or mark all read |
 | `/api/notifications/[id]` | PATCH, DELETE | Mark read or delete notification |
 | `/api/settings` | GET, PATCH, DELETE | Profile, preferences, password, sessions, delete account |
+
+## Standard Error Codes
+
+- `BAD_REQUEST` / `INVALID_JSON` (`400`): Invalid request payload or malformed JSON body.
+- `VALIDATION_ERROR` (`400`): Zod schema validation failure with structured `issues`.
+- `UNAUTHORIZED` (`401`): Missing, invalid, or expired session cookie.
+- `CSRF_REJECTED` (`403`): Origin/Host mismatch on state-changing request.
+- `NOT_FOUND` (`404`): Owned record not found.
+- `CONFLICT` (`409`): Unique constraint violation.
+- `RATE_LIMITED` (`429`): Rate-limit threshold exceeded.
+- `DATABASE_UNAVAILABLE` (`503`): Database connectivity failure.
