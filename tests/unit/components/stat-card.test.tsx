@@ -1,14 +1,16 @@
-import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { StatCard } from "@/components/ui/stat-card";
+import { renderInDom } from "./render-helper";
 
 describe("StatCard component", () => {
+  const cleanups: (() => void)[] = [];
+
   afterEach(() => {
-    cleanup();
+    while (cleanups.length > 0) cleanups.pop()?.();
   });
 
   it("renders title, KPI value, trend badge, subtitle, and icon", () => {
-    render(
+    const { container, unmount } = renderInDom(
       <StatCard
         title="Monthly Savings"
         value="$2,400.00"
@@ -18,11 +20,12 @@ describe("StatCard component", () => {
         icon={<span data-testid="stat-icon">$</span>}
       />
     );
+    cleanups.push(unmount);
 
-    expect(screen.getByText("Monthly Savings")).toBeTruthy();
-    expect(screen.getByText("$2,400.00")).toBeTruthy();
-    expect(screen.getByText("+14.2%")).toBeTruthy();
-    expect(screen.getByText("vs last month")).toBeTruthy();
-    expect(screen.getByTestId("stat-icon")).toBeTruthy();
+    expect(container.textContent).toContain("Monthly Savings");
+    expect(container.textContent).toContain("$2,400.00");
+    expect(container.textContent).toContain("+14.2%");
+    expect(container.textContent).toContain("vs last month");
+    expect(container.querySelector('[data-testid="stat-icon"]')).toBeTruthy();
   });
 });
