@@ -77,4 +77,11 @@ describe("FINVERSE decimal-safe financial math", () => {
     expect(escapeCsvCell("normal text")).toBe('"normal text"');
     expect(escapeCsvCell('quote "inside"')).toBe('"quote ""inside"""');
   });
+
+  it("formats currencies with standard, compact, hideDecimals, and fallback modes", () => {
+    expect(formatCurrency(1234.5, "USD")).toBe("$1,234.50");
+    expect(formatCurrency(1234.5, "USD", "en-US", { hideDecimals: true })).toBe("$1,235");
+    expect(formatCurrency(1500000, "USD", "en-US", { compact: true })).toContain("1.5M");
+    expect(formatCurrency(99.5, "INVALID_CODE")).toBe("INVALID_CODE 99.50");
+  });
 });
