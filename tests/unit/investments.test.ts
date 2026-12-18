@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { getMarketQuoteDisclosure } from "@/lib/market-data";
 import {
   applyInvestmentTrade,
   computeAssetAllocation,
@@ -68,5 +69,27 @@ describe("FINVERSE portfolio valuation and market data", () => {
       fees: 10,
     });
     expect(afterSell).toEqual({ nextQuantity: 15, nextAverageCost: 120, realizedGainLoss: 140 });
+  });
+
+  const prevKey = process.env.MARKET_DATA_API_KEY;
+  afterEach(() => {
+    if (prevKey === undefined) {
+      delete process.env.MARKET_DATA_API_KEY;
+    } else {
+      process.env.MARKET_DATA_API_KEY = prevKey;
+    }
+  });
+
+  it("clearly labels simulated vs live market quotes", () => {
+    delete process.env.MARKET_DATA_API_KEY;
+    const sim = getMarketQuoteDisclosure("voo");
+    expect(sim.source).toBe("SIMULATED");
+    expect(sim.symbol).toBe("VOO");
+    expect(sim.disclaimer.toLowerCase()).toContain("simulated");
+
+    process.env.MARKET_DATA_API_KEY = "demo-live-key";
+    const live = getMarketQuoteDisclosure("voo", 525);
+    expect(live.source).toBe("LIVE");
+    expect(live.price).toBe(525);
   });
 });
