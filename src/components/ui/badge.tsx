@@ -68,6 +68,22 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivEl
   );
 }
 
+export function SkeletonCard({ rows = 2 }: { rows?: number }) {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading card"
+      className="space-y-3 rounded-xl border border-border/70 bg-card/60 p-5"
+    >
+      <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="h-8 w-1/2" />
+      {Array.from({ length: Math.max(0, rows) }).map((_, idx) => (
+        <Skeleton key={idx} className="h-3 w-full" />
+      ))}
+    </div>
+  );
+}
+
 export function EmptyState({
   icon,
   title,
