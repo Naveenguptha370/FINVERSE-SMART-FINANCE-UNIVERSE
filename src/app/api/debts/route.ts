@@ -3,7 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { debtSchema } from "@/lib/validation";
 import { handleApiError } from "@/lib/errors";
-import { calculateAmortizationSchedule, calculatePercentage, sumMoney, toNumber } from "@/lib/money";
+import { calculateAmortizationSchedule, sumMoney, toNumber } from "@/lib/money";
+import {
+  calculateWeightedApr,
+  comparePayoffStrategies,
+  computeDebtPaidPercentage,
+} from "@/lib/debt-strategy";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
 export async function GET() {
@@ -24,29 +29,24 @@ export async function GET() {
     const active = debts.filter((d) => !d.isPaidOff);
     const totalDebt = toNumber(sumMoney(active.map((d) => d.currentBalance)));
     const totalMinPayment = toNumber(sumMoney(active.map((d) => d.minimumPayment)));
-
-    const weightedApr =
-      totalDebt > 0
-        ? active.reduce(
-            (sum, d) => sum + (toNumber(d.currentBalance) / totalDebt) * toNumber(d.interestRate),
-            0
-          )
-        : 0;
+    const weightedApr = calculateWeightedApr(debts);
+    const strategyComparison = comparePayoffStrategies(debts);
 
     return NextResponse.json({
       currency: user.baseCurrency,
       summary: {
         totalDebt,
         totalMinPayment,
-        weightedApr: Number(weightedApr.toFixed(2)),
+        weightedApr,
         activeCount: active.length,
+        strategyComparison,
       },
       debts: debts.map((d) => {
         const current = toNumber(d.currentBalance);
         const original = toNumber(d.originalBalance);
         const rate = toNumber(d.interestRate);
         const minPay = toNumber(d.minimumPayment);
-        const paidPct = calculatePercentage(original - current, original);
+        const paidPct = computeDebtPaidPercentage(original, current);
         const amortization = calculateAmortizationSchedule({
           principal: current,
           annualInterestRate: rate,
@@ -58,7 +58,7 @@ export async function GET() {
           currentBalance: current,
           interestRate: rate,
           minimumPayment: minPay,
-          paidPct: Math.max(0, Math.min(100, paidPct)),
+          paidPct,
           monthsToPayoff: Number.isFinite(amortization.monthsToPayoff)
             ? amortization.monthsToPayoff
             : null,
