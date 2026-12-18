@@ -56,6 +56,25 @@ export function toNumber(value: DecimalInput, scale = 2): number {
   return roundMoney(value, scale).toNumber();
 }
 
+/**
+ * Clamps a monetary value between inclusive minimum and maximum bounds.
+ */
+export function clampMoney(value: DecimalInput, min: DecimalInput, max: DecimalInput): Decimal {
+  const val = toDecimal(value);
+  const minDec = toDecimal(min);
+  const maxDec = toDecimal(max);
+  if (val.lt(minDec)) return minDec;
+  if (val.gt(maxDec)) return maxDec;
+  return val;
+}
+
+/**
+ * Returns true if the value rounds to zero within half-cent precision.
+ */
+export function isZeroMoney(value: DecimalInput): boolean {
+  return roundMoney(value, 2).abs().lte(0.004);
+}
+
 export function calculatePercentage(part: DecimalInput, total: DecimalInput): number {
   const t = toDecimal(total);
   if (t.isZero()) return 0;
