@@ -88,6 +88,43 @@ export function calculateSavingsRate(income: DecimalInput, expenses: DecimalInpu
   return savings.dividedBy(inc).times(100).toDecimalPlaces(2).toNumber();
 }
 
+/**
+ * Projects future value using monthly compounding and optional recurring monthly contributions.
+ */
+export function calculateCompoundGrowth(params: {
+  principal: DecimalInput;
+  annualRatePct: DecimalInput;
+  years: number;
+  monthlyContribution?: DecimalInput;
+}): number {
+  const principal = toDecimal(params.principal);
+  const contribution = toDecimal(params.monthlyContribution ?? 0);
+  const months = Math.max(0, Math.round(params.years * 12));
+  const monthlyRate = toDecimal(params.annualRatePct).dividedBy(100).dividedBy(12);
+
+  let balance = principal;
+  for (let i = 0; i < months; i++) {
+    balance = balance.times(monthlyRate.plus(1)).plus(contribution);
+  }
+  return toNumber(balance, 2);
+}
+
+/**
+ * Calculates Compound Annual Growth Rate (CAGR) as a percentage.
+ */
+export function calculateCagr(
+  startValue: DecimalInput,
+  endValue: DecimalInput,
+  years: number
+): number {
+  const start = toDecimal(startValue);
+  const end = toDecimal(endValue);
+  if (start.lte(0) || end.lte(0) || years <= 0) return 0;
+  const ratio = end.dividedBy(start).toNumber();
+  const cagr = (Math.pow(ratio, 1 / years) - 1) * 100;
+  return toNumber(cagr, 2);
+}
+
 export function formatCurrency(
   amount: DecimalInput,
   currency = "USD",
