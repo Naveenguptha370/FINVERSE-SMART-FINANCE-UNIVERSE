@@ -36,3 +36,31 @@ export function calculateMonthlyPaceRequired(params: {
   );
   return toNumber(divMoney(remaining, months));
 }
+
+/**
+ * Estimates months remaining to reach targetAmount at a fixed monthly contribution pace.
+ */
+export function estimateGoalCompletionMonths(params: {
+  targetAmount: DecimalInput;
+  currentAmount: DecimalInput;
+  monthlyContribution: DecimalInput;
+}): number | null {
+  const remaining = subMoney(params.targetAmount, params.currentAmount);
+  if (remaining.lte(0)) return 0;
+  const monthly = toDecimal(params.monthlyContribution);
+  if (monthly.lte(0)) return null;
+  return Math.ceil(remaining.dividedBy(monthly).toNumber());
+}
+
+/**
+ * Detects newly crossed goal percentage milestones (25%, 50%, 75%, 100%) after a contribution.
+ */
+export function detectReachedMilestones(params: {
+  previousAmount: DecimalInput;
+  newAmount: DecimalInput;
+  targetAmount: DecimalInput;
+}): GoalMilestone[] {
+  const prevPct = calculatePercentage(params.previousAmount, params.targetAmount);
+  const nextPct = calculatePercentage(params.newAmount, params.targetAmount);
+  return GOAL_MILESTONES.filter((m) => prevPct < m && nextPct >= m);
+}
