@@ -75,3 +75,12 @@ export function computeBudgetVariance(
   const direction = delta > 0 ? "UP" : delta < 0 ? "DOWN" : "FLAT";
   return { delta, deltaPct, direction };
 }
+
+/**
+ * Returns category statuses that reached their alert threshold or exceeded their limit.
+ */
+export function getTriggeredBudgetAlerts(statuses: BudgetCategoryStatus[]): BudgetCategoryStatus[] {
+  return statuses
+    .filter((s) => s.isAlert || s.isOver)
+    .sort((a, b) => b.utilization - a.utilization);
+}
