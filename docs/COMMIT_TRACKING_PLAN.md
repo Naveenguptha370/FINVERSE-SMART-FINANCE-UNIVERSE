@@ -19,3 +19,8 @@ Every commit uses **Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`, 
 | 11. Security, Testing & Deploy | 10 | Auth/ownership audit, headers, Vitest, MySQL integration tests, Playwright, GitHub Actions, Vercel, docs, build |
 
 Total planned meaningful commits: **110** (exceeds the minimum target of **106**).
+
+## Post-v1.0.0 Hardening & Coverage Expansion
+
+- Modularized domain math engines (`debt-strategy`, `goals-math`, `budget-math`, `recurring-math`, `portfolio-math`, `market-data`, `analytics-math`, `accounts-math`, `transaction-math`, `notifications`, `csv-export`).
+- Added comprehensive Vitest unit and React Testing Library component test suites covering financial math, security helpers, validation schemas, middleware, store actions, and UI primitives.
