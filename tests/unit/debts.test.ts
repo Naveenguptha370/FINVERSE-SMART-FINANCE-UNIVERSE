@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { calculateAmortizationSchedule } from "@/lib/money";
+import {
+  calculateWeightedApr,
+  comparePayoffStrategies,
+  computeDebtPaidPercentage,
+  simulateDebtPayoffStrategy,
+  splitPaymentInterestPrincipal,
+} from "@/lib/debt-strategy";
 
 describe("FINVERSE debt amortization and payoff strategies", () => {
   it("returns empty schedule for zero principal or zero monthly payment", () => {
@@ -29,5 +36,24 @@ describe("FINVERSE debt amortization and payoff strategies", () => {
     expect(res.monthsToPayoff).toBe(Infinity);
     expect(res.schedule).toHaveLength(1);
     expect(res.schedule[0]?.interest).toBe(200);
+  });
+
+  it("computes balance-weighted APR, paid percentage, and payment splits", () => {
+    const weighted = calculateWeightedApr([
+      { id: "d1", name: "Card", currentBalance: 2000, interestRate: 20, minimumPayment: 100 },
+      { id: "d2", name: "Auto", currentBalance: 6000, interestRate: 4, minimumPayment: 200 },
+      { id: "d3", name: "Closed", currentBalance: 0, interestRate: 15, minimumPayment: 50, isPaidOff: true },
+    ]);
+    expect(weighted).toBe(8);
+
+    expect(computeDebtPaidPercentage(10000, 2500)).toBe(75);
+    expect(computeDebtPaidPercentage(0, 0)).toBe(0);
+
+    const split = splitPaymentInterestPrincipal({
+      balance: 1200,
+      annualInterestRate: 12,
+      paymentAmount: 212,
+    });
+    expect(split).toEqual({ interest: 12, principal: 200, remainingBalance: 1000 });
   });
 });
