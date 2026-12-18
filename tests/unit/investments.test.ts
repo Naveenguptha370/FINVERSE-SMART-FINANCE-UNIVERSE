@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { evaluateHolding, summarizePortfolio } from "@/lib/portfolio-math";
+import {
+  applyInvestmentTrade,
+  computeAssetAllocation,
+  evaluateHolding,
+  summarizePortfolio,
+} from "@/lib/portfolio-math";
 
 describe("FINVERSE portfolio valuation and market data", () => {
   it("evaluates individual holdings and unrealized P&L accurately", () => {
@@ -32,5 +37,36 @@ describe("FINVERSE portfolio valuation and market data", () => {
       totalGainPct: 5,
       holdingsCount: 2,
     });
+  });
+
+  it("computes sorted asset allocation and updates cost basis on BUY/SELL trades", () => {
+    const alloc = computeAssetAllocation([
+      { assetType: "STOCK", quantity: 10, averageCost: 50, currentPrice: 75 },
+      { assetType: "CASH", quantity: 250, averageCost: 1, currentPrice: 1 },
+    ]);
+    expect(alloc).toEqual([
+      { assetType: "STOCK", value: 750, percentage: 75 },
+      { assetType: "CASH", value: 250, percentage: 25 },
+    ]);
+
+    const afterBuy = applyInvestmentTrade({
+      currentQuantity: 10,
+      currentAverageCost: 100,
+      action: "BUY",
+      tradeQuantity: 10,
+      tradePrice: 140,
+      fees: 0,
+    });
+    expect(afterBuy).toEqual({ nextQuantity: 20, nextAverageCost: 120, realizedGainLoss: 0 });
+
+    const afterSell = applyInvestmentTrade({
+      currentQuantity: 20,
+      currentAverageCost: 120,
+      action: "SELL",
+      tradeQuantity: 5,
+      tradePrice: 150,
+      fees: 10,
+    });
+    expect(afterSell).toEqual({ nextQuantity: 15, nextAverageCost: 120, realizedGainLoss: 140 });
   });
 });
