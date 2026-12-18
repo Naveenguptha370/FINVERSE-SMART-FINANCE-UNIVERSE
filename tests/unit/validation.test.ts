@@ -139,4 +139,19 @@ describe("FINVERSE Zod validation schemas", () => {
       preferencesUpdateSchema.safeParse({ theme: "DARK", fiscalMonthStart: 15 }).success
     ).toBe(true);
   });
+
+  it("enforces password complexity rules and uppercases 3-letter currency codes", () => {
+    expect(passwordPolicySchema.safeParse("lowercase1").success).toBe(false);
+    expect(passwordPolicySchema.safeParse("UPPERCASE1").success).toBe(false);
+    expect(passwordPolicySchema.safeParse("NoNumbersHere").success).toBe(false);
+    expect(passwordPolicySchema.safeParse("ValidPass9").success).toBe(true);
+    expect(currencySchema.parse("inr")).toBe("INR");
+    expect(currencySchema.safeParse("US").success).toBe(false);
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: "OldPassword1",
+        newPassword: "NewPassword2",
+      }).success
+    ).toBe(true);
+  });
 });
