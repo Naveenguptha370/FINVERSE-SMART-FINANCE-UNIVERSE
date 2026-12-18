@@ -16,6 +16,13 @@ describe("FINVERSE API error handling", () => {
     expect(appRes.status).toBe(403);
     expect(await appRes.json()).toEqual({ error: "Forbidden", code: "FORBIDDEN" });
 
+    const jsonRes = handleApiError(new SyntaxError("Unexpected token"));
+    expect(jsonRes.status).toBe(400);
+    expect(await jsonRes.json()).toEqual({
+      error: "Malformed JSON request body.",
+      code: "INVALID_JSON",
+    });
+
     const parsed = z.object({ amount: z.number().positive() }).safeParse({ amount: -5 });
     expect(parsed.success).toBe(false);
     if (!parsed.success) {
