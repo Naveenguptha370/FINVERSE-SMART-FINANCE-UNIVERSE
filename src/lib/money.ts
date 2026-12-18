@@ -133,12 +133,14 @@ export function formatCurrency(
 ): string {
   const numeric = toNumber(amount, 2);
   try {
+    const maxDigits = options?.compact ? 1 : options?.hideDecimals ? 0 : 2;
+    const minDigits = options?.compact ? 0 : options?.hideDecimals ? 0 : 2;
     return new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
       notation: options?.compact ? "compact" : "standard",
-      minimumFractionDigits: options?.hideDecimals ? 0 : 2,
-      maximumFractionDigits: options?.compact ? 1 : options?.hideDecimals ? 0 : 2,
+      minimumFractionDigits: minDigits,
+      maximumFractionDigits: maxDigits,
     }).format(numeric);
   } catch {
     return `${currency} ${numeric.toFixed(2)}`;
