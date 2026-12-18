@@ -175,3 +175,41 @@ export function simulateDebtPayoffStrategy(params: {
     payoffOrder,
   };
 }
+
+/**
+ * Compares Avalanche vs Snowball strategies and computes interest and month savings.
+ */
+export function comparePayoffStrategies(
+  debts: DebtItemInput[],
+  extraMonthlyPayment: DecimalInput = 0
+): {
+  avalanche: DebtPayoffSimulation;
+  snowball: DebtPayoffSimulation;
+  interestSavedWithAvalanche: number;
+  monthsDifference: number;
+  recommended: "AVALANCHE" | "SNOWBALL";
+} {
+  const avalanche = simulateDebtPayoffStrategy({
+    debts,
+    strategy: "AVALANCHE",
+    extraMonthlyPayment,
+  });
+  const snowball = simulateDebtPayoffStrategy({
+    debts,
+    strategy: "SNOWBALL",
+    extraMonthlyPayment,
+  });
+  const interestSavedWithAvalanche = new Decimal(snowball.totalInterestPaid)
+    .minus(avalanche.totalInterestPaid)
+    .toDecimalPlaces(2)
+    .toNumber();
+  const monthsDifference = snowball.monthsToPayoff - avalanche.monthsToPayoff;
+
+  return {
+    avalanche,
+    snowball,
+    interestSavedWithAvalanche,
+    monthsDifference,
+    recommended: interestSavedWithAvalanche >= 0 ? "AVALANCHE" : "SNOWBALL",
+  };
+}
