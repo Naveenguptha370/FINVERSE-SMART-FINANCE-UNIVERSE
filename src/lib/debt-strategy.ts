@@ -71,3 +71,107 @@ export function splitPaymentInterestPrincipal(params: {
     remainingBalance: remainingBalance.toNumber(),
   };
 }
+
+/**
+ * Simulates multi-debt repayment using Avalanche (highest APR first) or Snowball (lowest balance first).
+ */
+export function simulateDebtPayoffStrategy(params: {
+  debts: DebtItemInput[];
+  strategy: "AVALANCHE" | "SNOWBALL";
+  extraMonthlyPayment?: DecimalInput;
+  maxMonths?: number;
+}): DebtPayoffSimulation {
+  const maxMonths = params.maxMonths ?? 600;
+  const extraMonthly = Decimal.max(0, toDecimal(params.extraMonthlyPayment ?? 0));
+
+  const state = params.debts
+    .filter((d) => !d.isPaidOff && toDecimal(d.currentBalance).gt(0))
+    .map((d) => ({
+      id: d.id,
+      name: d.name,
+      balance: toDecimal(d.currentBalance),
+      monthlyRate: toDecimal(d.interestRate).dividedBy(100).dividedBy(12),
+      interestRate: toDecimal(d.interestRate),
+      minPayment: Decimal.max(0, toDecimal(d.minimumPayment)),
+      paidOff: false,
+    }));
+
+  if (state.length === 0) {
+    return {
+      strategy: params.strategy,
+      monthsToPayoff: 0,
+      totalInterestPaid: 0,
+      totalPaid: 0,
+      payoffOrder: [],
+    };
+  }
+
+  let totalInterest = new Decimal(0);
+  let totalPaid = new Decimal(0);
+  const payoffOrder: string[] = [];
+  let months = 0;
+
+  while (months < maxMonths && state.some((d) => !d.paidOff)) {
+    months += 1;
+
+    // Accrue monthly interest
+    for (const debt of state) {
+      if (debt.paidOff) continue;
+      const interest = debt.balance.times(debt.monthlyRate).toDecimalPlaces(2);
+      debt.balance = debt.balance.plus(interest);
+      totalInterest = totalInterest.plus(interest);
+    }
+
+    // Pay minimum on all active debts first; freed minimums roll into target pool
+    let snowballPool = extraMonthly;
+    for (const debt of state) {
+      if (debt.paidOff) {
+        snowballPool = snowballPool.plus(debt.minPayment);
+        continue;
+      }
+      const pay = Decimal.min(debt.balance, debt.minPayment);
+      debt.balance = debt.balance.minus(pay);
+      totalPaid = totalPaid.plus(pay);
+      if (debt.minPayment.gt(pay)) {
+        snowballPool = snowballPool.plus(debt.minPayment.minus(pay));
+      }
+      if (debt.balance.lte(0.005)) {
+        debt.balance = new Decimal(0);
+        debt.paidOff = true;
+        payoffOrder.push(debt.name);
+      }
+    }
+
+    // Apply rolled-over / extra budget according to strategy order
+    while (snowballPool.gt(0.005)) {
+      const remaining = state.filter((d) => !d.paidOff);
+      if (remaining.length === 0) break;
+
+      remaining.sort((a, b) =>
+        params.strategy === "AVALANCHE"
+          ? b.interestRate.minus(a.interestRate).toNumber()
+          : a.balance.minus(b.balance).toNumber()
+      );
+
+      const target = remaining[0];
+      const applied = Decimal.min(target.balance, snowballPool);
+      target.balance = target.balance.minus(applied);
+      snowballPool = snowballPool.minus(applied);
+      totalPaid = totalPaid.plus(applied);
+
+      if (target.balance.lte(0.005)) {
+        target.balance = new Decimal(0);
+        target.paidOff = true;
+        payoffOrder.push(target.name);
+      }
+    }
+  }
+
+  return {
+    strategy: params.strategy,
+    monthsToPayoff: months,
+    totalInterestPaid: totalInterest.toDecimalPlaces(2).toNumber(),
+    totalPaid: totalPaid.toDecimalPlaces(2).toNumber(),
+    payoffOrder,
+  };
+}
