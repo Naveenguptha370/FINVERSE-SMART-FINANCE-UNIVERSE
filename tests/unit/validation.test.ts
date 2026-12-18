@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { registerSchema, transactionSchema } from "@/lib/validation";
+import {
+  accountSchema,
+  budgetSchema,
+  changePasswordSchema,
+  currencySchema,
+  debtSchema,
+  goalContributionSchema,
+  goalSchema,
+  investmentSchema,
+  passwordPolicySchema,
+  preferencesUpdateSchema,
+  recurringSchema,
+  registerSchema,
+  transactionSchema,
+} from "@/lib/validation";
 
 describe("FINVERSE Zod validation schemas", () => {
   it("enforces strong passwords on registration", () => {
@@ -41,5 +55,29 @@ describe("FINVERSE Zod validation schemas", () => {
       date: "2026-01-01",
     });
     expect(sameAccount.success).toBe(false);
+  });
+
+  it("validates account and recurring transaction payloads", () => {
+    const validAccount = accountSchema.safeParse({
+      name: "Primary Checking",
+      type: "CHECKING",
+      balance: "1500.25",
+      currency: "eur",
+    });
+    expect(validAccount.success).toBe(true);
+    if (validAccount.success) {
+      expect(validAccount.data.currency).toBe("EUR");
+      expect(validAccount.data.balance).toBe(1500.25);
+    }
+
+    const badRecurring = recurringSchema.safeParse({
+      accountId: "acc1",
+      amount: -25,
+      description: "Rent",
+      frequency: "MONTHLY",
+      startDate: "2026-01-01",
+      nextDueDate: "2026-02-01",
+    });
+    expect(badRecurring.success).toBe(false);
   });
 });
