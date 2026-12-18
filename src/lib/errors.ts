@@ -14,6 +14,14 @@ export class AppError extends Error {
   }
 }
 
+export function isAppError(error: unknown): error is AppError {
+  return error instanceof AppError;
+}
+
+export function notFoundError(resource = "Resource"): AppError {
+  return new AppError(`${resource} was not found.`, 404, "NOT_FOUND");
+}
+
 export function handleApiError(error: unknown) {
   if (error instanceof AppError) {
     return NextResponse.json(
