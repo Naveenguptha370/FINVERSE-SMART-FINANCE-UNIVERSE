@@ -31,6 +31,12 @@ export async function POST(request: NextRequest) {
     const user = await requireUser();
     const body = await request.json();
     const data = recurringSchema.parse(body);
+    if (data.nextDueDate < data.startDate) {
+      throw new AppError("Next due date cannot be before start date.", 400, "INVALID_DATE_RANGE");
+    }
+    if (data.endDate && data.endDate < data.startDate) {
+      throw new AppError("End date cannot be before start date.", 400, "INVALID_DATE_RANGE");
+    }
 
     const account = await prisma.account.findFirst({
       where: { id: data.accountId, userId: user.id },
