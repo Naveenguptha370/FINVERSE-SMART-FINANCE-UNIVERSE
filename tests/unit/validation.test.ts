@@ -109,4 +109,34 @@ describe("FINVERSE Zod validation schemas", () => {
       goalContributionSchema.safeParse({ amount: 0 }).success
     ).toBe(false);
   });
+
+  it("validates investments, debts, and preferences schemas", () => {
+    const inv = investmentSchema.safeParse({
+      symbol: " voo ",
+      name: "Vanguard S&P 500",
+      assetType: "ETF",
+      quantity: 10,
+      averageCost: 450,
+      currentPrice: 510,
+    });
+    expect(inv.success).toBe(true);
+    if (inv.success) {
+      expect(inv.data.symbol).toBe("VOO");
+    }
+
+    expect(
+      debtSchema.safeParse({
+        name: "Auto Loan",
+        type: "AUTO_LOAN",
+        originalBalance: 15000,
+        currentBalance: 12000,
+        interestRate: 5.5,
+        minimumPayment: 320,
+      }).success
+    ).toBe(true);
+
+    expect(
+      preferencesUpdateSchema.safeParse({ theme: "DARK", fiscalMonthStart: 15 }).success
+    ).toBe(true);
+  });
 });
