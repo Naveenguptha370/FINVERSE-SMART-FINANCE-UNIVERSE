@@ -1,0 +1,38 @@
+import { calculatePercentage, divMoney, subMoney, toDecimal, toNumber, type DecimalInput } from "@/lib/money";
+
+export const GOAL_MILESTONES = [25, 50, 75, 100] as const;
+
+export type GoalMilestone = (typeof GOAL_MILESTONES)[number];
+
+/**
+ * Calculates remaining amount needed for a financial goal (never negative).
+ */
+export function calculateGoalRemaining(
+  targetAmount: DecimalInput,
+  currentAmount: DecimalInput
+): number {
+  const remaining = subMoney(targetAmount, currentAmount);
+  return Math.max(0, toNumber(remaining));
+}
+
+/**
+ * Computes monthly contribution pace required to hit targetAmount by targetDate.
+ */
+export function calculateMonthlyPaceRequired(params: {
+  targetAmount: DecimalInput;
+  currentAmount: DecimalInput;
+  targetDate: Date | null | undefined;
+  now?: Date;
+}): number {
+  if (!params.targetDate) return 0;
+  const remaining = subMoney(params.targetAmount, params.currentAmount);
+  if (remaining.lte(0)) return 0;
+
+  const now = params.now ?? new Date();
+  const months = Math.max(
+    1,
+    (params.targetDate.getFullYear() - now.getFullYear()) * 12 +
+      (params.targetDate.getMonth() - now.getMonth())
+  );
+  return toNumber(divMoney(remaining, months));
+}
