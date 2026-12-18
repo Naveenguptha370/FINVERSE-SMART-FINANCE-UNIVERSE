@@ -3,7 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { budgetSchema } from "@/lib/validation";
 import { handleApiError } from "@/lib/errors";
-import { addMoney, calculatePercentage, sumMoney, toNumber } from "@/lib/money";
+import { calculatePercentage, sumMoney, toNumber } from "@/lib/money";
+import { aggregateSpentByCategory, computeBudgetCategoryStatus } from "@/lib/budget-math";
+import { getMonthDateRange } from "@/lib/utils";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
@@ -14,8 +16,7 @@ export async function GET(request: NextRequest) {
     const month = Number(searchParams.get("month") || now.getMonth() + 1);
     const year = Number(searchParams.get("year") || now.getFullYear());
 
-    const start = new Date(year, month - 1, 1);
-    const end = new Date(year, month, 0, 23, 59, 59, 999);
+    const { start, end } = getMonthDateRange(month, year);
 
     const [budget, expenses, historyBudgets, categories] = await Promise.all([
       prisma.budget.findUnique({
@@ -36,12 +37,7 @@ export async function GET(request: NextRequest) {
       }),
     ]);
 
-    const spentByCategory = new Map<string, number>();
-    for (const tx of expenses) {
-      if (!tx.categoryId) continue;
-      const prev = spentByCategory.get(tx.categoryId) ?? 0;
-      spentByCategory.set(tx.categoryId, toNumber(addMoney(prev, tx.baseAmount)));
-    }
+    const spentByCategory = aggregateSpentByCategory(expenses);
 
     const totalSpent = toNumber(sumMoney(expenses.map((e) => e.baseAmount)));
 
@@ -56,15 +52,14 @@ export async function GET(request: NextRequest) {
             totalLimit: toNumber(budget.totalLimit),
             utilization: calculatePercentage(totalSpent, budget.totalLimit),
             categories: budget.categories.map((bc) => {
-              const spent = spentByCategory.get(bc.categoryId) ?? 0;
-              const limit = toNumber(bc.limitAmount);
+              const status = computeBudgetCategoryStatus(bc, spentByCategory.get(bc.categoryId) ?? 0);
               return {
                 ...bc,
-                limitAmount: limit,
-                spent,
-                utilization: calculatePercentage(spent, limit),
-                isAlert: limit > 0 && calculatePercentage(spent, limit) >= bc.alertThreshold,
-                isOver: limit > 0 && spent > limit,
+                limitAmount: status.limitAmount,
+                spent: status.spent,
+                utilization: status.utilization,
+                isAlert: status.isAlert,
+                isOver: status.isOver,
               };
             }),
           }
