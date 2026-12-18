@@ -76,4 +76,21 @@ describe("FINVERSE debt amortization and payoff strategies", () => {
     expect(snowball.payoffOrder[0]).toBe("Small Low APR");
     expect(avalanche.totalInterestPaid).toBeLessThanOrEqual(snowball.totalInterestPaid);
   });
+
+  it("compares payoff strategies and handles empty active debt lists", () => {
+    const empty = comparePayoffStrategies([]);
+    expect(empty.avalanche.monthsToPayoff).toBe(0);
+    expect(empty.interestSavedWithAvalanche).toBe(0);
+    expect(empty.recommended).toBe("AVALANCHE");
+
+    const comparison = comparePayoffStrategies(
+      [
+        { id: "d1", name: "Card A", currentBalance: 1500, interestRate: 24, minimumPayment: 60 },
+        { id: "d2", name: "Loan B", currentBalance: 3000, interestRate: 6, minimumPayment: 100 },
+      ],
+      250
+    );
+    expect(comparison.avalanche.monthsToPayoff).toBeGreaterThan(0);
+    expect(comparison.interestSavedWithAvalanche).toBeGreaterThanOrEqual(0);
+  });
 });
