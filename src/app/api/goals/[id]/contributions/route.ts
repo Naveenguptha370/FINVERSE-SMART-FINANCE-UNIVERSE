@@ -6,10 +6,7 @@ import { AppError, handleApiError } from "@/lib/errors";
 import { addMoney, calculatePercentage, subMoney, toNumber } from "@/lib/money";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
-export async function POST(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     enforceSameOrigin(request);
     const user = await requireUser();
@@ -19,6 +16,9 @@ export async function POST(
 
     const goal = await prisma.financialGoal.findFirst({ where: { id, userId: user.id } });
     if (!goal) throw new AppError("Goal not found.", 404, "NOT_FOUND");
+    if (goal.status === "CANCELLED") {
+      throw new AppError("Cannot contribute to a cancelled goal.", 400, "GOAL_CANCELLED");
+    }
 
     if (data.accountId) {
       const account = await prisma.account.findFirst({
