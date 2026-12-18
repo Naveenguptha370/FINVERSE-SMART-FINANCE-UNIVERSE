@@ -1,14 +1,16 @@
-import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Badge } from "@/components/ui/badge";
+import { renderInDom } from "./render-helper";
 
 describe("Badge component", () => {
+  const cleanups: (() => void)[] = [];
+
   afterEach(() => {
-    cleanup();
+    while (cleanups.length > 0) cleanups.pop()?.();
   });
 
   it("renders text content and applies semantic color variants", () => {
-    render(
+    const { container, unmount } = renderInDom(
       <div>
         <Badge variant="emerald">On Track</Badge>
         <Badge variant="rose" className="custom-alert">
@@ -16,12 +18,13 @@ describe("Badge component", () => {
         </Badge>
       </div>
     );
+    cleanups.push(unmount);
 
-    const ok = screen.getByText("On Track");
-    expect(ok.className).toContain("emerald");
-
-    const alert = screen.getByText("Over Budget");
-    expect(alert.className).toContain("rose");
-    expect(alert.className).toContain("custom-alert");
+    const spans = container.querySelectorAll("span");
+    expect(spans[0]?.textContent).toBe("On Track");
+    expect(spans[0]?.className).toContain("emerald");
+    expect(spans[1]?.textContent).toBe("Over Budget");
+    expect(spans[1]?.className).toContain("rose");
+    expect(spans[1]?.className).toContain("custom-alert");
   });
 });
