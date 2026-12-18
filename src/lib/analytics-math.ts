@@ -1,5 +1,6 @@
 import {
   addMoney,
+  calculateNetWorth,
   calculatePercentage,
   calculateSavingsRate,
   subMoney,
@@ -103,4 +104,32 @@ export function getTopMerchants(
     .map(([merchant, stats]) => ({ merchant, ...stats }))
     .sort((a, b) => b.total - a.total)
     .slice(0, Math.max(0, limit));
+}
+
+/**
+ * Reconstructs historical monthly net worth points backwards from current net worth and cash flow.
+ */
+export function buildNetWorthSeries(params: {
+  currentLiquid: DecimalInput;
+  currentInvestments: DecimalInput;
+  currentDebt: DecimalInput;
+  monthlyFlows: MonthlyCashFlowBucket[];
+}): { period: string; netWorth: number }[] {
+  const currentNetWorth = calculateNetWorth({
+    liquidBalances: params.currentLiquid,
+    investments: params.currentInvestments,
+    liabilities: params.currentDebt,
+  });
+
+  if (params.monthlyFlows.length === 0) return [];
+
+  const sorted = [...params.monthlyFlows].sort((a, b) => a.period.localeCompare(b.period));
+  const points: { period: string; netWorth: number }[] = new Array(sorted.length);
+  let running = currentNetWorth;
+
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    points[i] = { period: sorted[i].period, netWorth: running };
+    running = toNumber(subMoney(running, sorted[i].netCashFlow));
+  }
+  return points;
 }
