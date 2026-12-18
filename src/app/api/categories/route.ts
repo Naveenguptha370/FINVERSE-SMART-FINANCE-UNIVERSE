@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { handleApiError } from "@/lib/errors";
+import { enforceSameOrigin } from "@/lib/rate-limit";
 import { slugify } from "@/lib/utils";
 
 const createCategorySchema = z.object({
@@ -27,6 +28,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    enforceSameOrigin(request);
     const user = await requireUser();
     const body = await request.json();
     const data = createCategorySchema.parse(body);
