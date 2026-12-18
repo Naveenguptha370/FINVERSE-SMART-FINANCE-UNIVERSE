@@ -36,4 +36,19 @@ describe("FINVERSE grounded AI insights", () => {
     const ans = answerFinancialQuestion("What return will my stocks make?", sampleSnapshot);
     expect(ans.toLowerCase()).toContain("cannot guarantee");
   });
+
+  it("blocks buy, sell, execute, and pay commands while allowing payoff questions", () => {
+    expect(answerFinancialQuestion("Buy 10 shares of VOO", sampleSnapshot).toLowerCase()).toContain(
+      "never executes financial transactions"
+    );
+    expect(answerFinancialQuestion("Sell my ETF now", sampleSnapshot).toLowerCase()).toContain(
+      "never executes financial transactions"
+    );
+    expect(answerFinancialQuestion("Pay my credit card bill", sampleSnapshot).toLowerCase()).toContain(
+      "never executes financial transactions"
+    );
+    expect(answerFinancialQuestion("What is my debt payoff plan?", sampleSnapshot).toLowerCase()).toContain(
+      "avalanche"
+    );
+  });
 });
