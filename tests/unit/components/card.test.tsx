@@ -1,4 +1,3 @@
-import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   Card,
@@ -8,14 +7,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { renderInDom } from "./render-helper";
 
 describe("Card component", () => {
+  const cleanups: (() => void)[] = [];
+
   afterEach(() => {
-    cleanup();
+    while (cleanups.length > 0) cleanups.pop()?.();
   });
 
   it("renders CardHeader, CardTitle, CardDescription, CardContent, and CardFooter", () => {
-    render(
+    const { container, unmount } = renderInDom(
       <Card>
         <CardHeader>
           <CardTitle>Net Worth</CardTitle>
@@ -25,10 +27,11 @@ describe("Card component", () => {
         <CardFooter>Updated today</CardFooter>
       </Card>
     );
+    cleanups.push(unmount);
 
-    expect(screen.getByRole("heading", { name: "Net Worth" })).toBeTruthy();
-    expect(screen.getByText("Assets minus liabilities")).toBeTruthy();
-    expect(screen.getByText("$45,000.00")).toBeTruthy();
-    expect(screen.getByText("Updated today")).toBeTruthy();
+    expect(container.querySelector("h3")?.textContent).toBe("Net Worth");
+    expect(container.textContent).toContain("Assets minus liabilities");
+    expect(container.textContent).toContain("$45,000.00");
+    expect(container.textContent).toContain("Updated today");
   });
 });
