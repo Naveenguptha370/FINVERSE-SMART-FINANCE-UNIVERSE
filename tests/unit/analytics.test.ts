@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { aggregateMonthlyCashFlow, type AnalyticsTxInput } from "@/lib/analytics-math";
+import {
+  aggregateCategorySpending,
+  aggregateMonthlyCashFlow,
+  buildNetWorthSeries,
+  getTopMerchants,
+  type AnalyticsTxInput,
+} from "@/lib/analytics-math";
 
 const sampleTxs: AnalyticsTxInput[] = [
   { type: "INCOME", baseAmount: 5000, date: new Date(2026, 0, 5), categoryName: "Salary" },
@@ -21,5 +27,29 @@ describe("FINVERSE analytics aggregations", () => {
 
   it("returns empty array for empty transaction history", () => {
     expect(aggregateMonthlyCashFlow([])).toEqual([]);
+  });
+
+  it("ranks category spending, top merchants, and reconstructs net worth history", () => {
+    const categories = aggregateCategorySpending(sampleTxs);
+    expect(categories[0]).toEqual({ name: "Travel", amount: 2000, sharePct: 50 });
+    expect(categories[1]).toEqual({ name: "Housing", amount: 1500, sharePct: 37.5 });
+
+    const merchants = getTopMerchants(sampleTxs, 2);
+    expect(merchants).toEqual([
+      { merchant: "SkyAir", total: 2000, count: 1 },
+      { merchant: "Landlord", total: 1500, count: 1 },
+    ]);
+
+    const flows = aggregateMonthlyCashFlow(sampleTxs);
+    const nw = buildNetWorthSeries({
+      currentLiquid: 10000,
+      currentInvestments: 5000,
+      currentDebt: 2000,
+      monthlyFlows: flows,
+    });
+    expect(nw).toEqual([
+      { period: "2026-01", netWorth: 10000 },
+      { period: "2026-02", netWorth: 13000 },
+    ]);
   });
 });
