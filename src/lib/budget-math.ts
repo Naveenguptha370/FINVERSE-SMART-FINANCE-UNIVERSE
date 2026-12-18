@@ -53,3 +53,25 @@ export function aggregateSpentByCategory(
   }
   return map;
 }
+
+/**
+ * Computes total allocated across all budget categories.
+ */
+export function computeTotalAllocated(categories: { limitAmount: DecimalInput }[]): number {
+  return toNumber(sumMoney(categories.map((c) => c.limitAmount)));
+}
+
+/**
+ * Computes month-over-month spending variance (current minus previous and percentage delta).
+ */
+export function computeBudgetVariance(
+  currentSpent: DecimalInput,
+  previousSpent: DecimalInput
+): { delta: number; deltaPct: number; direction: "UP" | "DOWN" | "FLAT" } {
+  const cur = toNumber(currentSpent);
+  const prev = toNumber(previousSpent);
+  const delta = toNumber(cur - prev);
+  const deltaPct = prev > 0 ? calculatePercentage(delta, prev) : 0;
+  const direction = delta > 0 ? "UP" : delta < 0 ? "DOWN" : "FLAT";
+  return { delta, deltaPct, direction };
+}
