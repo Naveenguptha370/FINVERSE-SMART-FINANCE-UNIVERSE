@@ -42,6 +42,13 @@ A production-quality, futuristic personal finance management platform built with
    ```
    Demo login: `demo@finverse.app` / `Finverse123!`
 
+## Verification Commands
+
+- `npm run test:unit` — Run Vitest unit & UI component suites
+- `npm run typecheck` — Run strict TypeScript type checking
+- `npm run lint` — Run Next.js ESLint checks
+- `npm run build` — Generate Prisma Client and build Next.js production bundle
+
 ## Documentation
 
 - [MySQL Setup Guide](docs/MYSQL_SETUP.md)
