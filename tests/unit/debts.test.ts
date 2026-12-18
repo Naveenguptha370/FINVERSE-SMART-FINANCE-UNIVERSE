@@ -56,4 +56,24 @@ describe("FINVERSE debt amortization and payoff strategies", () => {
     });
     expect(split).toEqual({ interest: 12, principal: 200, remainingBalance: 1000 });
   });
+
+  it("orders Avalanche by highest APR and Snowball by lowest balance", () => {
+    const debts = [
+      { id: "d1", name: "Small Low APR", currentBalance: 1000, interestRate: 5, minimumPayment: 50 },
+      { id: "d2", name: "Large High APR", currentBalance: 5000, interestRate: 22, minimumPayment: 150 },
+    ];
+    const avalanche = simulateDebtPayoffStrategy({
+      debts,
+      strategy: "AVALANCHE",
+      extraMonthlyPayment: 300,
+    });
+    const snowball = simulateDebtPayoffStrategy({
+      debts,
+      strategy: "SNOWBALL",
+      extraMonthlyPayment: 300,
+    });
+
+    expect(snowball.payoffOrder[0]).toBe("Small Low APR");
+    expect(avalanche.totalInterestPaid).toBeLessThanOrEqual(snowball.totalInterestPaid);
+  });
 });
