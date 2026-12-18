@@ -74,6 +74,10 @@ describe("FINVERSE decimal-safe financial math", () => {
   it("escapes CSV spreadsheet formula injection characters", () => {
     expect(escapeCsvCell("=CMD|' /C calc'!A0")).toBe('"\'=CMD|\' /C calc\'!A0"');
     expect(escapeCsvCell("+1+2")).toBe('"\'+1+2"');
+    expect(escapeCsvCell("-100+200")).toBe('"\'-100+200"');
+    expect(escapeCsvCell("@SUM(A1:A5)")).toBe('"\'@SUM(A1:A5)"');
+    expect(escapeCsvCell("\t=1+1")).toBe('"\'\t=1+1"');
+    expect(escapeCsvCell(null)).toBe('""');
     expect(escapeCsvCell("normal text")).toBe('"normal text"');
     expect(escapeCsvCell('quote "inside"')).toBe('"quote ""inside"""');
   });
