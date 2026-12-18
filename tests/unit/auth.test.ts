@@ -3,7 +3,9 @@ import {
   generateOpaqueToken,
   hashPassword,
   hashToken,
+  signSessionJwt,
   verifyPassword,
+  verifySessionJwt,
 } from "@/lib/auth";
 
 describe("FINVERSE auth token and password security", () => {
@@ -20,5 +22,18 @@ describe("FINVERSE auth token and password security", () => {
     expect(hash).not.toBe("StrongPass123");
     expect(await verifyPassword("StrongPass123", hash)).toBe(true);
     expect(await verifyPassword("WrongPass123", hash)).toBe(false);
+  });
+
+  it("signs and verifies session JWTs while rejecting tampered or expired tokens", async () => {
+    const expires = new Date(Date.now() + 60_000);
+    const jwt = await signSessionJwt("sess_1", "user_1", expires);
+    const payload = await verifySessionJwt(jwt);
+    expect(payload).toEqual({ sid: "sess_1", uid: "user_1" });
+
+    const tampered = `${jwt.slice(0, -4)}xxxx`;
+    expect(await verifySessionJwt(tampered)).toBeNull();
+
+    const expiredJwt = await signSessionJwt("sess_2", "user_2", new Date(Date.now() - 10_000));
+    expect(await verifySessionJwt(expiredJwt)).toBeNull();
   });
 });
