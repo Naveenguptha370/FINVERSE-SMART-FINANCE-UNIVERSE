@@ -240,3 +240,29 @@ export function escapeCsvCell(value: unknown): string {
   const escaped = safe.replace(/"/g, '""');
   return `"${escaped}"`;
 }
+
+/**
+ * Computes net worth as liquid balances plus investments minus liabilities.
+ */
+export function calculateNetWorth(params: {
+  liquidBalances: DecimalInput;
+  investments: DecimalInput;
+  liabilities: DecimalInput;
+}): number {
+  const assets = addMoney(params.liquidBalances, params.investments);
+  return toNumber(subMoney(assets, params.liabilities), 2);
+}
+
+/**
+ * Calculates total debt as a percentage of total assets (capped safely when assets <= 0).
+ */
+export function calculateDebtToAssetRatio(
+  totalDebt: DecimalInput,
+  totalAssets: DecimalInput
+): number {
+  const debt = toDecimal(totalDebt);
+  const assets = toDecimal(totalAssets);
+  if (debt.lte(0)) return 0;
+  if (assets.lte(0)) return 100;
+  return calculatePercentage(debt, assets);
+}
