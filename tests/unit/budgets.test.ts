@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateSpentByCategory,
   computeBudgetCategoryStatus,
+  computeBudgetVariance,
+  computeTotalAllocated,
+  getTriggeredBudgetAlerts,
 } from "@/lib/budget-math";
 
 describe("FINVERSE budget utilization engine", () => {
@@ -40,5 +43,26 @@ describe("FINVERSE budget utilization engine", () => {
     expect(totals.get("c1")).toBe(20);
     expect(totals.get("c2")).toBe(100);
     expect(totals.size).toBe(2);
+  });
+
+  it("computes total allocations, month-over-month variance, and sorted alerts", () => {
+    expect(computeTotalAllocated([{ limitAmount: 400 }, { limitAmount: "600.50" }])).toBe(1000.5);
+    expect(computeBudgetVariance(1200, 1000)).toEqual({
+      delta: 200,
+      deltaPct: 20,
+      direction: "UP",
+    });
+    expect(computeBudgetVariance(800, 1000)).toEqual({
+      delta: -200,
+      deltaPct: -20,
+      direction: "DOWN",
+    });
+
+    const alerts = getTriggeredBudgetAlerts([
+      computeBudgetCategoryStatus({ categoryId: "a", limitAmount: 100, alertThreshold: 80 }, 50),
+      computeBudgetCategoryStatus({ categoryId: "b", limitAmount: 100, alertThreshold: 80 }, 85),
+      computeBudgetCategoryStatus({ categoryId: "c", limitAmount: 100, alertThreshold: 80 }, 115),
+    ]);
+    expect(alerts.map((a) => a.categoryId)).toEqual(["c", "b"]);
   });
 });
