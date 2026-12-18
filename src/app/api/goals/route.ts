@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { goalSchema } from "@/lib/validation";
 import { handleApiError } from "@/lib/errors";
-import { calculatePercentage, divMoney, subMoney, toNumber } from "@/lib/money";
+import { calculatePercentage, toNumber } from "@/lib/money";
+import { calculateGoalRemaining, calculateMonthlyPaceRequired } from "@/lib/goals-math";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
 export async function GET() {
@@ -25,22 +26,19 @@ export async function GET() {
     return NextResponse.json({
       currency: user.baseCurrency,
       goals: goals.map((g) => {
-        const remaining = subMoney(g.targetAmount, g.currentAmount);
-        let monthlyPaceRequired = 0;
-        if (g.targetDate && remaining.gt(0)) {
-          const months = Math.max(
-            1,
-            (g.targetDate.getFullYear() - now.getFullYear()) * 12 +
-              (g.targetDate.getMonth() - now.getMonth())
-          );
-          monthlyPaceRequired = toNumber(divMoney(remaining, months));
-        }
+        const remaining = calculateGoalRemaining(g.targetAmount, g.currentAmount);
+        const monthlyPaceRequired = calculateMonthlyPaceRequired({
+          targetAmount: g.targetAmount,
+          currentAmount: g.currentAmount,
+          targetDate: g.targetDate,
+          now,
+        });
 
         return {
           ...g,
           targetAmount: toNumber(g.targetAmount),
           currentAmount: toNumber(g.currentAmount),
-          remaining: Math.max(0, toNumber(remaining)),
+          remaining,
           progress: calculatePercentage(g.currentAmount, g.targetAmount),
           monthlyPaceRequired,
           contributions: g.contributions.map((c) => ({ ...c, amount: toNumber(c.amount) })),
