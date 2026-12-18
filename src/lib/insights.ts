@@ -151,6 +151,21 @@ export function generateFinancialInsights(snapshot: FinancialSnapshot): Generate
     });
   }
 
+  if (snapshot.monthlyExpenses > 0 && snapshot.totalBalance >= 0) {
+    const monthsRunway = snapshot.totalBalance / snapshot.monthlyExpenses;
+    insights.push({
+      id: "emergency-runway",
+      title: `Liquid Runway: ${monthsRunway.toFixed(1)} Months`,
+      category: "savings",
+      severity: monthsRunway >= 6 ? "positive" : monthsRunway >= 3 ? "info" : "warning",
+      summary: `At your current monthly spending of ${fmt(snapshot.monthlyExpenses)}, your liquid balance (${fmt(snapshot.totalBalance)}) covers about ${monthsRunway.toFixed(1)} months.`,
+      recommendation:
+        monthsRunway >= 3
+          ? "Maintaining 3–6 months of liquid expenses helps cushion unexpected income or expense shocks."
+          : "Consider building your liquid emergency reserve toward at least 3 months of core expenses.",
+    });
+  }
+
   return insights;
 }
 
