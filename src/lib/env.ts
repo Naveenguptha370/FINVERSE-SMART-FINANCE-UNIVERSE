@@ -20,6 +20,13 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 let cachedEnv: ServerEnv | null = null;
 
+/**
+ * Clears the cached environment object (intended for isolated unit tests).
+ */
+export function resetEnvCache(): void {
+  cachedEnv = null;
+}
+
 export function getEnv(): ServerEnv {
   if (cachedEnv) return cachedEnv;
 
