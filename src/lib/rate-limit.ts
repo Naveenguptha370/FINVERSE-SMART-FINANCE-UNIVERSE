@@ -8,6 +8,13 @@ interface RateLimitBucket {
 
 const buckets = new Map<string, RateLimitBucket>();
 
+/**
+ * Clears all in-memory rate-limit buckets (intended for isolated test runs).
+ */
+export function resetRateLimitBuckets(): void {
+  buckets.clear();
+}
+
 // Periodic cleanup to avoid unbounded memory growth
 if (typeof setInterval !== "undefined") {
   const timer = setInterval(() => {
