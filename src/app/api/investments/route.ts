@@ -4,7 +4,12 @@ import { requireUser } from "@/lib/auth";
 import { investmentSchema } from "@/lib/validation";
 import { handleApiError } from "@/lib/errors";
 import { isLiveMarketDataConfigured } from "@/lib/env";
-import { calculatePercentage, mulMoney, subMoney, sumMoney, toNumber } from "@/lib/money";
+import { toNumber } from "@/lib/money";
+import {
+  computeAssetAllocation,
+  evaluateHolding,
+  summarizePortfolio,
+} from "@/lib/portfolio-math";
 import { enforceSameOrigin } from "@/lib/rate-limit";
 
 export async function GET() {
@@ -19,18 +24,16 @@ export async function GET() {
     });
 
     const enriched = investments.map((inv) => {
-      const marketValue = mulMoney(inv.quantity, inv.currentPrice);
-      const costBasis = mulMoney(inv.quantity, inv.averageCost);
-      const gainLoss = subMoney(marketValue, costBasis);
+      const valuation = evaluateHolding(inv);
       return {
         ...inv,
-        quantity: toNumber(inv.quantity, 6),
-        averageCost: toNumber(inv.averageCost),
-        currentPrice: toNumber(inv.currentPrice),
-        marketValue: toNumber(marketValue),
-        costBasis: toNumber(costBasis),
-        gainLoss: toNumber(gainLoss),
-        gainLossPct: calculatePercentage(gainLoss, costBasis),
+        quantity: valuation.quantity,
+        averageCost: valuation.averageCost,
+        currentPrice: valuation.currentPrice,
+        marketValue: valuation.marketValue,
+        costBasis: valuation.costBasis,
+        gainLoss: valuation.unrealizedGainLoss,
+        gainLossPct: valuation.unrealizedGainLossPct,
         transactions: inv.transactions.map((t) => ({
           ...t,
           quantity: toNumber(t.quantity, 6),
@@ -41,31 +44,14 @@ export async function GET() {
       };
     });
 
-    const totalValue = toNumber(sumMoney(enriched.map((i) => i.marketValue)));
-    const totalCost = toNumber(sumMoney(enriched.map((i) => i.costBasis)));
-    const totalGain = toNumber(subMoney(totalValue, totalCost));
-
-    // Asset allocation breakdown
-    const allocMap = new Map<string, number>();
-    for (const inv of enriched) {
-      allocMap.set(inv.assetType, (allocMap.get(inv.assetType) ?? 0) + inv.marketValue);
-    }
+    const summary = summarizePortfolio(investments);
+    const allocation = computeAssetAllocation(investments);
 
     return NextResponse.json({
       currency: user.baseCurrency,
       liveMarketDataConfigured: isLiveMarketDataConfigured(),
-      summary: {
-        totalValue,
-        totalCost,
-        totalGain,
-        totalGainPct: calculatePercentage(totalGain, totalCost),
-        holdingsCount: enriched.length,
-      },
-      allocation: Array.from(allocMap.entries()).map(([assetType, value]) => ({
-        assetType,
-        value: toNumber(value),
-        percentage: calculatePercentage(value, totalValue),
-      })),
+      summary,
+      allocation,
       investments: enriched,
     });
   } catch (error) {
