@@ -51,4 +51,30 @@ describe("FINVERSE grounded AI insights", () => {
       "avalanche"
     );
   });
+
+  it("handles negative cash flow, empty income, and runway questions accurately", () => {
+    const deficit = generateFinancialInsights({
+      ...sampleSnapshot,
+      monthlyIncome: 2000,
+      monthlyExpenses: 3200,
+      budgetUtilization: 105,
+    });
+    expect(deficit.some((i) => i.id === "cash-flow-deficit")).toBe(true);
+    expect(deficit.some((i) => i.id === "emergency-runway")).toBe(true);
+
+    const noIncome = generateFinancialInsights({
+      ...sampleSnapshot,
+      monthlyIncome: 0,
+      monthlyExpenses: 0,
+      topCategories: [],
+      budgetUtilization: 0,
+      totalDebt: 0,
+      totalInvestments: 0,
+      activeGoalsCount: 0,
+    });
+    expect(noIncome[0]?.id).toBe("no-income-recorded");
+
+    const runwayAns = answerFinancialQuestion("How many months is my emergency runway?", sampleSnapshot);
+    expect(runwayAns).toContain("6.3 months");
+  });
 });
