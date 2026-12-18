@@ -55,3 +55,28 @@ export function getPreviousMonth(month: number, year: number): { month: number; 
   }
   return { month: month - 1, year };
 }
+
+/**
+ * Truncates text cleanly to maxLength, appending an ellipsis when shortened.
+ */
+export function truncateText(text: string, maxLength: number): string {
+  if (maxLength <= 0) return "";
+  const trimmed = text.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+  if (maxLength <= 3) return trimmed.slice(0, maxLength);
+  return `${trimmed.slice(0, maxLength - 3).trimEnd()}...`;
+}
+
+/**
+ * Parses a numeric value safely, returning the fallback when NaN or non-finite.
+ */
+export function safeParseNumber(value: unknown, fallback = 0): number {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : fallback;
+  }
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+  return fallback;
+}
